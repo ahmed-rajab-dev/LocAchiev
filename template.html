@@ -3,166 +3,345 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Game Achievements</title>
+<title>Retrofit HUD Achievements Chronicle</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <style>
+/* ==========================================================================
+   RETROFIT HUD SYSTEM TOKENS & PALETTE
+   ========================================================================== */
 :root {
-  --night:      #0A0E1A;
-  --card:       #111827;
-  --mid:        #1B3A4B;
-  --teal:       #5ECFB1;
-  --teal-dim:   #2A6B5A;
-  --orange:     #F4A244;
-  --orange-dim: #7A5020;
-  --gold:       #FFD166;
-  --gold-dim:   #6B5520;
-  --text:       #C8D8E8;
-  --dim:        #8BAAB8;
-  --muted:      #3A4A5A;
-  --locked:     #1A2030;
-  --font-pixel: 'Press Start 2P', monospace;
-  --font-sans:  'Inter', sans-serif;
-  --font-mono:  'JetBrains Mono', monospace;
+  --bg-core:       #06080d;
+  --panel-bg:      #111827;
+  --card-bg:       #0d131f;
+  --locked-bg:     #080c14;
+  --border-dim:    #1d283a;
+  --border-bright: #2d3f5c;
+
+  /* Neon phosphor accents */
+  --cyan:          #00f3ff;
+  --cyan-glow:     rgba(0, 243, 255, 0.25);
+  --cyan-dim:      #0b4f59;
+  --amber:         #ffb400;
+  --amber-glow:    rgba(255, 180, 0, 0.28);
+  --amber-dim:     #5e4300;
+  --green:         #05ffa1;
+  --green-glow:    rgba(5, 255, 161, 0.25);
+  --magenta:       #ff2a6d;
+  --magenta-glow:  rgba(255, 42, 109, 0.3);
+
+  /* Typography colors */
+  --text-main:     #e2e8f0;
+  --text-dim:      #94a3b8;
+  --text-muted:    #475569;
+
+  /* Fonts */
+  --font-pixel:    'Press Start 2P', monospace;
+  --font-mono:     'JetBrains Mono', monospace;
+  --font-sans:     'Inter', sans-serif;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+
+/* ==========================================================================
+   RESET & FOUNDATIONS
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-core);
+}
 body {
-  background: var(--night);
-  color: var(--text);
+  background: var(--bg-core);
+  color: var(--text-main);
   font-family: var(--font-sans);
-  font-size: 16px; /* تم التكبير من 14px */
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.5;
   min-height: 100vh;
   overflow-x: hidden;
+  position: relative;
 }
+
+/* Background Cybernetic Grid & Ambient Phosphor Radial */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   background-image:
-    linear-gradient(rgba(94,207,177,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(94,207,177,0.03) 1px, transparent 1px);
-  background-size: 16px 16px;
+    linear-gradient(rgba(0, 243, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 243, 255, 0.025) 1px, transparent 1px);
+  background-size: 24px 24px;
   pointer-events: none;
   z-index: 0;
 }
 body::after {
   content: '';
   position: fixed;
-  top: -200px; left: 50%;
+  top: -240px;
+  left: 50%;
   transform: translateX(-50%);
-  width: 800px; height: 400px;
-  background: radial-gradient(ellipse, rgba(94,207,177,0.08) 0%, transparent 70%);
+  width: 900px;
+  height: 500px;
+  background: radial-gradient(ellipse, rgba(0, 243, 255, 0.07) 0%, rgba(255, 180, 0, 0.03) 40%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
+
+/* ==========================================================================
+   CRT SCANLINE & PHOSPHOR OVERLAY
+   ========================================================================== */
+#crt-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background:
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%),
+    linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02)),
+    radial-gradient(ellipse at center, transparent 65%, rgba(0, 0, 0, 0.55) 100%);
+  background-size: 100% 4px, 6px 100%, 100% 100%;
+}
+#crt-overlay::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 0%, rgba(0, 243, 255, 0.03) 50%, rgba(18, 16, 16, 0) 100%);
+  opacity: 0.7;
+  height: 25%;
+  animation: scanbeamSweep 7s linear infinite;
+}
+@keyframes scanbeamSweep {
+  0%   { transform: translateY(-100%); }
+  100% { transform: translateY(450%); }
+}
+
+/* ==========================================================================
+   CONTAINER WRAPPER
+   ========================================================================== */
 .wrap {
   position: relative;
   z-index: 1;
-  max-width: 1000px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 0 20px 80px;
+  padding: 24px 20px 80px;
 }
-header {
-  padding: 48px 0 36px;
-  text-align: center;
-  border-bottom: 2px solid var(--muted);
-  margin-bottom: 36px;
-  position: relative;
-}
-header::after {
-  content: '';
-  position: absolute;
-  bottom: -2px; left: 0; right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--teal), transparent);
-}
-.header-tag {
-  font-family: var(--font-mono);
-  font-size: 12px; /* تم التكبير من 10px */
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--teal);
-  margin-bottom: 16px;
-  display: block;
-}
-.header-title {
-  font-family: var(--font-pixel);
-  font-size: clamp(16px, 3.5vw, 24px); /* تم التكبير */
-  color: var(--gold);
-  letter-spacing: 0.05em;
-  line-height: 1.4;
-  margin-bottom: 10px;
-  text-shadow: 0 0 20px rgba(255,209,102,0.4), 3px 3px 0 rgba(0,0,0,0.5);
-}
-.header-sub {
-  font-family: var(--font-sans);
-  font-size: 15px; /* تم التكبير من 13px */
-  color: var(--dim);
-  letter-spacing: 0.05em;
-}
-#stats-bar {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2px;
-  margin-bottom: 28px;
-  background: var(--muted);
-  border: 2px solid var(--muted);
-}
-.stat-cell {
-  background: var(--card);
-  padding: 16px 12px;
-  text-align: center;
-}
-.stat-val {
-  font-family: var(--font-pixel);
-  font-size: clamp(18px, 3.5vw, 26px); /* تم التكبير */
-  color: var(--gold);
-  display: block;
-  margin-bottom: 6px;
-  text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
-}
-.stat-lbl {
-  font-family: var(--font-mono);
-  font-size: 10px; /* تم التكبير من 8px */
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--dim);
-}
-#progress-bar {
-  margin-bottom: 28px;
-  background: var(--card);
-  border: 2px solid var(--muted);
-  padding: 16px 20px;
-  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
-}
-.prog-head {
+
+/* ==========================================================================
+   HUD UTILITY BAR (TOP NAVIGATION & CONTROLS)
+   ========================================================================== */
+.hud-top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-dim);
 }
-.prog-title {
+.hud-top-left, .hud-top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.hud-btn {
+  background: var(--panel-bg);
+  border: 1px solid var(--border-dim);
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 7px 14px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+  user-select: none;
+}
+.hud-btn:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(0, 243, 255, 0.08);
+  box-shadow: 0 0 12px var(--cyan-glow);
+}
+.hud-btn.active {
+  background: rgba(0, 243, 255, 0.16);
+  border-color: var(--cyan);
+  color: var(--cyan);
+  font-weight: 700;
+}
+.hud-beacon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: rgba(5, 255, 161, 0.06);
+  border: 1px solid rgba(5, 255, 161, 0.2);
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+}
+.beacon-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--green);
+  animation: beaconPulse 1.8s infinite;
+}
+@keyframes beaconPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.4; transform: scale(0.85); }
+}
+.beacon-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--green);
+}
+
+/* ==========================================================================
+   HEADER SECTION
+   ========================================================================== */
+.hud-header {
+  text-align: center;
+  padding: 16px 0 32px;
+  position: relative;
+}
+.hud-sub-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  color: var(--cyan);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+.hud-title {
   font-family: var(--font-pixel);
-  font-size: 10px; /* تم التكبير من 8px */
-  color: var(--teal);
+  font-size: clamp(20px, 4vw, 32px);
+  color: var(--amber);
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  margin-bottom: 14px;
+  text-shadow: 0 0 24px var(--amber-glow), 3px 3px 0 rgba(0, 0, 0, 0.8);
+}
+.hud-status-line {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+}
+
+/* ==========================================================================
+   5-CELL TELEMETRY STATS BAR
+   ========================================================================== */
+.hud-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  background: var(--border-dim);
+  border: 2px solid var(--border-dim);
+  margin-bottom: 24px;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+}
+.stat-cell {
+  background: var(--panel-bg);
+  padding: 16px 12px;
+  text-align: center;
+  transition: background 0.15s ease;
+}
+.stat-cell:hover {
+  background: rgba(0, 243, 255, 0.04);
+}
+.stat-val {
+  font-family: var(--font-pixel);
+  font-size: clamp(16px, 2.5vw, 24px);
+  display: block;
+  margin-bottom: 6px;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.7);
+}
+.text-amber { color: var(--amber); }
+.text-cyan  { color: var(--cyan); }
+.text-green { color: var(--green); }
+.stat-lbl {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   PROGRESS HUD & RANK BAR
+   ========================================================================== */
+.progress-hud {
+  background: var(--panel-bg);
+  border: 1px solid var(--border-dim);
+  padding: 18px 24px;
+  margin-bottom: 28px;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.prog-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.prog-meta-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.prog-label {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--cyan);
+  letter-spacing: 0.12em;
+}
+.prog-rank-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
   letter-spacing: 0.1em;
+  padding: 2px 8px;
+  background: rgba(255, 180, 0, 0.12);
+  color: var(--amber);
+  border: 1px solid var(--amber-dim);
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 }
-.prog-pct {
+.prog-pct-val {
   font-family: var(--font-pixel);
-  font-size: 16px; /* تم التكبير من 14px */
-  color: var(--gold);
+  font-size: 18px;
+  color: var(--amber);
+  text-shadow: 0 0 12px var(--amber-glow);
 }
 .prog-track {
-  position: relative;
   height: 20px;
-  background: var(--locked);
-  border: 2px solid var(--muted);
+  background: var(--locked-bg);
+  border: 1px solid var(--border-dim);
+  position: relative;
+  overflow: hidden;
 }
 .prog-fill {
   height: 100%;
-  background: repeating-linear-gradient(90deg, var(--teal) 0px, var(--teal) 14px, var(--teal-dim) 14px, var(--teal-dim) 16px);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--cyan) 0px,
+    var(--cyan) 16px,
+    var(--cyan-dim) 16px,
+    var(--cyan-dim) 20px
+  );
+  box-shadow: 0 0 16px var(--cyan-glow);
   transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
   width: 0%;
   position: relative;
@@ -170,498 +349,1402 @@ header::after {
 .prog-fill::after {
   content: '';
   position: absolute;
-  right: -3px; top: 0; bottom: 0;
-  width: 6px;
-  background: var(--text);
-  animation: blink 0.8s step-end infinite;
+  right: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: #ffffff;
+  box-shadow: 0 0 8px #ffffff;
+  animation: cursorBlink 0.75s step-end infinite;
 }
-@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+@keyframes cursorBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
 .prog-ticks {
   display: flex;
   justify-content: space-between;
-  margin-top: 6px;
+  margin-top: 8px;
   padding: 0 2px;
 }
 .prog-tick {
   font-family: var(--font-mono);
-  font-size: 10px; /* تم التكبير من 8px */
-  color: var(--muted);
+  font-size: 10px;
+  color: var(--text-muted);
 }
-.prog-tick.done { color: var(--teal); }
-#filter-bar {
-  margin-bottom: 20px;
+.prog-tick.reached {
+  color: var(--cyan);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   CONTROLS PANEL: FILTERS, VIEW MODES, SEARCH & SORT
+   ========================================================================== */
+.hud-controls-panel {
+  background: var(--card-bg);
+  border: 1px solid var(--border-dim);
+  padding: 16px;
+  margin-bottom: 24px;
   display: flex;
+  flex-direction: column;
+  gap: 14px;
+  clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+}
+.controls-top-row, .controls-bottom-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.filter-group, .sort-group, .view-group {
+  display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 6px;
-  align-items: center;
 }
-.cat-btn {
-  background: var(--locked);
-  border: 2px solid var(--muted);
-  padding: 6px 12px;
-  color: var(--dim);
+.control-label {
   font-family: var(--font-mono);
-  font-size: 10px; /* تم التكبير من 8px */
-  letter-spacing: 0.1em;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin-right: 4px;
   text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.15s;
-  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 }
-.cat-btn:hover { border-color: var(--orange); color: var(--orange); }
-.cat-btn.active { background: var(--orange-dim); border-color: var(--orange); color: var(--orange); }
-.filter-sep { flex: 1; }
-.search-wrap { position: relative; }
-.search-wrap::before {
-  content: '>';
+.cat-btns-container {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.search-box-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 240px;
+  max-width: 440px;
+}
+.search-prefix {
   position: absolute;
-  left: 10px; top: 50%;
+  left: 12px;
+  top: 50%;
   transform: translateY(-50%);
-  font-size: 10px; /* تم التكبير من 8px */
   font-family: var(--font-mono);
-  color: var(--dim);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cyan);
   pointer-events: none;
 }
-#search {
-  background: var(--locked);
-  border: 2px solid var(--muted);
-  padding: 6px 12px 6px 28px;
-  color: var(--text);
+.hud-search-input {
+  width: 100%;
+  background: var(--locked-bg);
+  border: 1px solid var(--border-dim);
+  color: var(--text-main);
   font-family: var(--font-mono);
-  font-size: 12px; /* تم التكبير من 10px */
-  width: 180px;
+  font-size: 12px;
+  padding: 8px 32px 8px 28px;
   outline: none;
-  transition: border-color 0.15s;
+  transition: all 0.15s ease;
   clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
-  direction: ltr;
 }
-#search:focus { border-color: var(--teal); }
-#search::placeholder { color: var(--muted); font-size: 11px; /* تم التكبير من 9px */ }
+.hud-search-input:focus {
+  border-color: var(--cyan);
+  box-shadow: 0 0 12px var(--cyan-glow);
+}
+.hud-search-input::placeholder {
+  color: var(--text-muted);
+}
+.search-clear {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+.search-clear:hover {
+  color: var(--cyan);
+}
+
+/* ==========================================================================
+   SECTION HEADINGS
+   ========================================================================== */
 .section-head {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 24px 0 14px;
+  gap: 16px;
+  margin: 28px 0 16px;
 }
-.section-line { flex: 1; height: 2px; background: var(--muted); }
+.section-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border-dim);
+}
 .section-lbl {
   font-family: var(--font-pixel);
-  font-size: 9px; /* تم التكبير من 7px */
+  font-size: 11px;
   letter-spacing: 0.15em;
   white-space: nowrap;
 }
-.section-lbl.gold  { color: var(--gold); }
-.section-lbl.muted { color: var(--muted); }
-.ach-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
+.section-lbl.amber { color: var(--amber); }
+.section-lbl.muted { color: var(--text-muted); }
+.section-lbl.cyan  { color: var(--cyan); }
+
+/* ==========================================================================
+   ACHIEVEMENTS CONTAINER & CARD DESIGNS
+   ========================================================================== */
+.ach-container {
+  width: 100%;
+  min-height: 200px;
 }
+
+/* Base Card Styling */
 .ach-card {
-  background: var(--card);
-  border: 2px solid var(--muted);
-  padding: 14px;
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  cursor: default;
+  background: var(--card-bg);
+  border: 1px solid var(--border-dim);
   position: relative;
-  transition: transform 0.1s, border-color 0.15s;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
-  animation: cardIn 0.3s ease backwards;
 }
-@keyframes cardIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
+.ach-card:hover {
+  transform: translateY(-2px);
 }
-.ach-card:hover { transform: translateY(-2px); }
-.ach-card.unlocked { border-color: var(--gold-dim); }
+.ach-card.unlocked {
+  border-color: rgba(255, 180, 0, 0.4);
+}
 .ach-card.unlocked::before {
   content: '';
   position: absolute;
   top: 0; left: 8px; right: 8px;
   height: 2px;
-  background: var(--gold);
+  background: var(--amber);
+  box-shadow: 0 0 10px var(--amber);
 }
 .ach-card.unlocked:hover {
-  border-color: var(--gold);
-  box-shadow: 0 0 20px rgba(255,209,102,0.12);
+  border-color: var(--amber);
+  box-shadow: 0 0 18px var(--amber-glow);
 }
 .ach-card.locked {
-  background: var(--locked);
-  opacity: 0.6;
+  background: var(--locked-bg);
+  opacity: 0.72;
 }
-.ach-icon {
-  flex-shrink: 0;
-  width: 52px; height: 52px;
-  border: 2px solid var(--muted);
-  background: var(--locked);
-  position: relative;
+.ach-card.locked:hover {
+  opacity: 0.95;
+  border-color: var(--border-bright);
+}
+.ach-card.classified {
+  border-color: rgba(255, 42, 109, 0.4);
+}
+.ach-card.classified::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 8px; right: 8px;
+  height: 2px;
+  background: var(--magenta);
+  box-shadow: 0 0 10px var(--magenta);
+}
+
+/* Common Card Elements */
+.ach-icon-box {
+  background: #04060a;
+  border: 1px solid var(--border-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
   clip-path: polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
 }
-.ach-card.unlocked .ach-icon {
-  border-color: var(--gold-dim);
-  box-shadow: 0 0 14px rgba(255,209,102,0.2);
+.ach-card.unlocked .ach-icon-box {
+  border-color: var(--amber-dim);
+  box-shadow: 0 0 12px rgba(255, 180, 0, 0.15);
 }
-.ach-icon img {
-  width: 100%; height: 100%;
+.ach-card.locked .ach-icon-box img {
+  filter: grayscale(100%) opacity(0.45);
+}
+.ach-icon-box img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   display: block;
 }
-.ach-icon .fallback {
-  width: 100%; height: 100%;
-  display: flex; align-items: center; justify-content: center;
+.ach-icon-box .icon-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-pixel);
-  font-size: 18px; /* تم التكبير من 16px */
-  color: var(--muted);
+  font-size: 16px;
+  color: var(--text-muted);
 }
-.ach-body { flex: 1; min-width: 0; }
-.ach-cat {
+.ach-cat-tag {
   font-family: var(--font-mono);
-  font-size: 9px; /* تم التكبير من 7px */
-  letter-spacing: 0.2em;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--teal);
-  margin-bottom: 4px;
-  display: block;
+  color: var(--cyan);
 }
-.ach-card.locked .ach-cat { color: var(--muted); }
-.ach-name {
+.ach-xp-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--amber);
+  background: rgba(255, 180, 0, 0.08);
+  border: 1px solid rgba(255, 180, 0, 0.25);
+  padding: 2px 6px;
+  clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+}
+.ach-badge {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border: 1px solid;
+  clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+}
+.badge-unlocked {
+  color: var(--amber);
+  border-color: var(--amber-dim);
+  background: rgba(255, 180, 0, 0.1);
+}
+.badge-locked {
+  color: var(--text-muted);
+  border-color: var(--border-dim);
+  background: transparent;
+}
+.badge-secret {
+  color: var(--magenta);
+  border-color: rgba(255, 42, 109, 0.4);
+  background: rgba(255, 42, 109, 0.12);
+}
+.ach-title {
   font-family: var(--font-pixel);
-  font-size: 10px; /* تم التكبير من 8px */
-  color: var(--text);
-  line-height: 1.5;
-  margin-bottom: 6px;
+  color: var(--text-main);
+  line-height: 1.4;
+}
+.ach-card.locked .ach-title {
+  color: var(--text-dim);
+}
+.ach-desc {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.45;
+}
+.ach-card.locked .ach-desc {
+  color: var(--text-muted);
+}
+.ach-id-code {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  direction: ltr;
+}
+.ach-date {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  direction: ltr;
+}
+.reveal-btn {
+  background: rgba(255, 42, 109, 0.12);
+  border: 1px solid rgba(255, 42, 109, 0.4);
+  color: var(--magenta);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 3px 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+}
+.reveal-btn:hover {
+  background: rgba(255, 42, 109, 0.25);
+  box-shadow: 0 0 10px var(--magenta-glow);
+}
+
+/* --------------------------------------------------------------------------
+   VIEW MODE 1: GRID VIEW
+   -------------------------------------------------------------------------- */
+.ach-container.view-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+.ach-card.grid-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.grid-card .card-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.grid-card .card-top-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.grid-card .card-main-content {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.grid-card .ach-icon-box {
+  width: 54px;
+  height: 54px;
+}
+.grid-card .ach-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.grid-card .ach-title {
+  font-size: 11px;
+}
+.grid-card .ach-desc {
+  font-size: 12px;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.ach-card.locked .ach-name { color: var(--muted); }
-.ach-id {
-  font-family: var(--font-mono);
-  font-size: 9px; /* تم التكبير من 7px */
-  color: var(--muted);
-  opacity: 0.7;
-  margin-bottom: 8px;
+.grid-card .card-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+/* --------------------------------------------------------------------------
+   VIEW MODE 2: COMPACT LIST VIEW
+   -------------------------------------------------------------------------- */
+.ach-container.view-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ach-card.compact-row {
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.compact-row .ach-icon-box {
+  width: 40px;
+  height: 40px;
+}
+.compact-row .compact-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.compact-row .compact-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.compact-row .ach-title {
+  font-size: 10px;
+}
+.compact-row .compact-desc {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--text-dim);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  direction: ltr;
 }
-.ach-foot {
+.compact-row .compact-meta {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 12px;
+  flex-shrink: 0;
 }
-.badge {
-  font-family: var(--font-mono);
-  font-size: 9px; /* تم التكبير من 7px */
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  padding: 2px 6px;
-  border: 1px solid;
-}
-.badge-done  { color: var(--gold);   border-color: var(--gold-dim);   background: rgba(255,209,102,0.08); }
-.badge-lock  { color: var(--muted);  border-color: var(--muted);      background: transparent; }
-.ach-date {
-  font-family: var(--font-mono);
-  font-size: 9px; /* تم التكبير من 7px */
-  color: var(--muted);
-  margin-left: auto;
-  direction: ltr;
-}
-.empty { text-align: center; padding: 80px 20px; }
-.empty h3 { font-family: var(--font-pixel); font-size: 12px; /* تم التكبير من 10px */ color: var(--dim); margin-bottom: 10px; }
-.empty p { font-family: var(--font-mono); font-size: 11px; /* تم التكبير من 9px */ color: var(--muted); }
 
-footer {
+/* --------------------------------------------------------------------------
+   VIEW MODE 3: SHOWCASE HERO VIEW
+   -------------------------------------------------------------------------- */
+.ach-container.view-showcase {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
+  gap: 22px;
+}
+.ach-card.showcase-card {
+  padding: 22px;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.showcase-card .showcase-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.showcase-card .ach-icon-box {
+  width: 76px;
+  height: 76px;
+  border-width: 2px;
+}
+.showcase-card .showcase-right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.showcase-card .showcase-top-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.showcase-card .ach-title {
+  font-size: 13px;
+}
+.showcase-card .ach-desc {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text-main);
+}
+.showcase-card .showcase-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* ==========================================================================
+   EMPTY / NO RESULTS STATE
+   ========================================================================== */
+.empty-state {
   text-align: center;
-  margin-top: 64px;
-  padding-top: 20px;
-  border-top: 2px solid var(--muted);
+  padding: 80px 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-dim);
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+}
+.empty-title {
   font-family: var(--font-pixel);
-  font-size: 8px; /* تم التكبير من 6px */
-  color: var(--muted);
-  letter-spacing: 0.2em;
+  font-size: 14px;
+  color: var(--amber);
+  margin-bottom: 12px;
+}
+.empty-sub {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+.hud-footer {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-dim);
+  text-align: center;
+}
+.footer-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--text-muted);
   line-height: 2;
+  text-transform: uppercase;
+}
+
+/* ==========================================================================
+   RESPONSIVE LAYOUT BREAKPOINTS
+   ========================================================================== */
+@media (max-width: 900px) {
+  .hud-stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .ach-container.view-showcase {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .hud-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .compact-row {
+    flex-wrap: wrap;
+  }
+  .compact-meta {
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 6px;
+  }
+  .showcase-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 </style>
 </head>
 <body>
+
+<div id="crt-overlay"></div>
+
 <div class="wrap">
 
-<header>
-  <span class="header-tag">[ ACHIEVEMENT CHRONICLE ]</span>
-  <h1 class="header-title" id="header-title">GAME ACHIEVEMENTS</h1>
-  <p class="header-sub" id="header-sub">Achievements Log</p>
-</header>
+  <!-- Top Navigation & Global Controls -->
+  <div class="hud-top-bar">
+    <div class="hud-top-left">
+      <a href="../index.html" class="hud-btn link-back" onmouseenter="RetroAudio.play('hover')" onclick="RetroAudio.play('click')">
+        &lt; DASHBOARD
+      </a>
+      <span class="hud-beacon">
+        <span class="beacon-dot"></span>
+        <span class="beacon-label">SYS: ONLINE</span>
+      </span>
+    </div>
+    <div class="hud-top-right">
+      <button id="btn-spoilers" class="hud-btn" onmouseenter="RetroAudio.play('hover')" onclick="toggleSpoilers()">
+        [SPOILERS: HIDDEN]
+      </button>
+      <button id="btn-sfx" class="hud-btn" onmouseenter="RetroAudio.play('hover')" onclick="toggleSfx()">
+        [SFX: ON]
+      </button>
+      <button id="btn-crt" class="hud-btn" onmouseenter="RetroAudio.play('hover')" onclick="toggleCrt()">
+        [CRT: ON]
+      </button>
+    </div>
+  </div>
 
-<div id="stats-bar">
-  <div class="stat-cell">
-    <span class="stat-val" id="s-done">0</span>
-    <span class="stat-lbl">COMPLETED</span>
-  </div>
-  <div class="stat-cell">
-    <span class="stat-val" id="s-total">0</span>
-    <span class="stat-lbl">TOTAL</span>
-  </div>
-  <div class="stat-cell">
-    <span class="stat-val" id="s-pct">0%</span>
-    <span class="stat-lbl">PROGRESS</span>
-  </div>
-  <div class="stat-cell">
-    <span class="stat-val" id="s-cats">0</span>
-    <span class="stat-lbl">CATEGORIES</span>
-  </div>
-</div>
+  <!-- Header -->
+  <header class="hud-header">
+    <div class="hud-sub-tag">[ SYSTEM ARCHIVE // LOCAL ACHIEVEMENT TELEMETRY ]</div>
+    <h1 class="hud-title" id="header-title">GAME ACHIEVEMENTS</h1>
+    <div class="hud-status-line" id="header-sub">INITIALIZING TELEMETRY ENGINE...</div>
+  </header>
 
-<div id="progress-bar">
-  <div class="prog-head">
-    <span class="prog-title">QUEST PROGRESS</span>
-    <span class="prog-pct" id="prog-pct">0%</span>
+  <!-- 5-Cell Telemetry Stats Bar -->
+  <div id="stats-bar" class="hud-stats-grid">
+    <div class="stat-cell">
+      <span class="stat-val text-amber" id="s-done">0</span>
+      <span class="stat-lbl">COMPLETED</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-val text-cyan" id="s-total">0</span>
+      <span class="stat-lbl">TOTAL</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-val text-green" id="s-pct">0%</span>
+      <span class="stat-lbl">PROGRESS</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-val text-amber" id="s-xp">0 / 1000 G</span>
+      <span class="stat-lbl">GAMERSCORE (XP)</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-val text-cyan" id="s-cats">0</span>
+      <span class="stat-lbl">CATEGORIES</span>
+    </div>
   </div>
-  <div class="prog-track">
-    <div class="prog-fill" id="prog-fill" style="width:0%"></div>
-  </div>
-  <div class="prog-ticks">
-    <span class="prog-tick" id="tick-0">0%</span>
-    <span class="prog-tick" id="tick-25">25%</span>
-    <span class="prog-tick" id="tick-50">50%</span>
-    <span class="prog-tick" id="tick-75">75%</span>
-    <span class="prog-tick" id="tick-100">100%</span>
-  </div>
-</div>
 
-<div id="filter-bar">
-  <button class="cat-btn active" data-cat="ALL" onclick="setFilter('ALL',this)">ALL</button>
-  <span id="cat-btns"></span>
-  <button class="cat-btn" data-filter="unlocked" onclick="setStatusFilter('unlocked',this)">DONE</button>
-  <button class="cat-btn" data-filter="locked" onclick="setStatusFilter('locked',this)">LOCKED</button>
-  <div class="filter-sep"></div>
-  <div class="search-wrap">
-    <input id="search" type="search" placeholder="SEARCH..." oninput="render()" autocomplete="off"/>
+  <!-- Progress Bar & Rank HUD -->
+  <div id="progress-hud" class="progress-hud">
+    <div class="prog-meta">
+      <div class="prog-meta-left">
+        <span class="prog-label">MISSION CALIBRATION</span>
+        <span class="prog-rank-badge" id="rank-badge">RANK: ROOKIE OPERATIVE</span>
+      </div>
+      <div class="prog-meta-right">
+        <span class="prog-pct-val" id="prog-pct">0%</span>
+      </div>
+    </div>
+    <div class="prog-track">
+      <div class="prog-fill" id="prog-fill" style="width: 0%;"></div>
+    </div>
+    <div class="prog-ticks">
+      <span class="prog-tick" id="tick-0">0%</span>
+      <span class="prog-tick" id="tick-25">25%</span>
+      <span class="prog-tick" id="tick-50">50%</span>
+      <span class="prog-tick" id="tick-75">75%</span>
+      <span class="prog-tick" id="tick-100">100%</span>
+    </div>
   </div>
-</div>
 
-<main id="main"></main>
+  <!-- Filters, View Modes & Search Control Bar -->
+  <div id="hud-controls" class="hud-controls-panel">
+    <!-- Top row: Status filters, category chips & view modes -->
+    <div class="controls-top-row">
+      <div class="filter-group">
+        <span class="control-label">FILTER:</span>
+        <button class="hud-btn status-btn active" data-status="all" onmouseenter="RetroAudio.play('hover')" onclick="setStatusFilter('all', this)">ALL</button>
+        <button class="hud-btn status-btn" data-status="unlocked" onmouseenter="RetroAudio.play('hover')" onclick="setStatusFilter('unlocked', this)">UNLOCKED</button>
+        <button class="hud-btn status-btn" data-status="locked" onmouseenter="RetroAudio.play('hover')" onclick="setStatusFilter('locked', this)">LOCKED</button>
+        <button class="hud-btn status-btn" data-status="secret" onmouseenter="RetroAudio.play('hover')" onclick="setStatusFilter('secret', this)">SECRETS</button>
+        <span id="cat-btns" class="cat-btns-container"></span>
+      </div>
 
-<footer>
-  ACHIEVEMENT CHRONICLE — PIXEL EDITION
-</footer>
+      <div class="view-group">
+        <span class="control-label">VIEW:</span>
+        <button class="hud-btn view-btn active" data-view="grid" onmouseenter="RetroAudio.play('hover')" onclick="setViewMode('grid')">GRID</button>
+        <button class="hud-btn view-btn" data-view="compact" onmouseenter="RetroAudio.play('hover')" onclick="setViewMode('compact')">COMPACT</button>
+        <button class="hud-btn view-btn" data-view="showcase" onmouseenter="RetroAudio.play('hover')" onclick="setViewMode('showcase')">SHOWCASE</button>
+      </div>
+    </div>
+
+    <!-- Bottom row: Search & Sort -->
+    <div class="controls-bottom-row">
+      <div class="search-box-wrap">
+        <span class="search-prefix">&gt;</span>
+        <input type="text" id="search-input" class="hud-search-input" placeholder="SEARCH TITLE, ID, DESCRIPTION..." oninput="onSearchInput()" autocomplete="off" />
+        <button id="search-clear-btn" class="search-clear" onclick="clearSearch()" style="display:none;">x</button>
+      </div>
+
+      <div class="sort-group">
+        <span class="control-label">SORT:</span>
+        <button class="hud-btn sort-btn active" data-sort="default" onmouseenter="RetroAudio.play('hover')" onclick="setSortMode('default', this)">DEFAULT</button>
+        <button class="hud-btn sort-btn" data-sort="time" onmouseenter="RetroAudio.play('hover')" onclick="setSortMode('time', this)">RECENT</button>
+        <button class="hud-btn sort-btn" data-sort="name" onmouseenter="RetroAudio.play('hover')" onclick="setSortMode('name', this)">NAME</button>
+        <button class="hud-btn sort-btn" data-sort="xp" onmouseenter="RetroAudio.play('hover')" onclick="setSortMode('xp', this)">XP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Achievements Content Area -->
+  <main id="achievements-container"></main>
+
+  <!-- Footer -->
+  <footer class="hud-footer">
+    <div class="footer-text">LOCACHIEVS // RETROFIT HUD DASHBOARD // ZERO-DEPENDENCY OFFLINE ENGINE</div>
+  </footer>
+
 </div>
 
 <script>
-/* =======================================
-   EMBEDDED DATA (Will be injected via BAT)
-======================================= */
+/* ==========================================================================
+   LOCACHIEVS EMBEDDED DATA PLACEHOLDERS
+   These placeholders are dynamically replaced by build.py.
+   Do not modify these three variable declarations.
+   ========================================================================== */
 const jsonData = /*JSON_DATA_PLACEHOLDER*/{};
 const rawData  = /*RAW_DATA_PLACEHOLDER*/[];
 const iconMap  = /*ICON_MAP_PLACEHOLDER*/{};
-
 let achievements = [];
-let activeFilter = 'ALL';
-let statusFilter = 'all';
 
+/* Global State */
+let activeCategoryFilter = 'ALL';
+let activeStatusFilter   = 'all';
+let viewMode             = 'grid';
+let sortMode             = 'default';
+let crtEnabled           = true;
+let globalSpoilersShown  = false;
+const revealedSecrets    = new Set();
+
+/* ==========================================================================
+   WEB AUDIO API 8-BIT CHIPTUNE SYNTHESIZER
+   Zero external dependencies procedural sound engine
+   ========================================================================== */
+const RetroAudio = (() => {
+  let ctx = null;
+  let muted = localStorage.getItem('locachievs_sfx_enabled') === 'false';
+
+  function getContext() {
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function isMuted() { return muted; }
+
+  function toggleMute() {
+    muted = !muted;
+    localStorage.setItem('locachievs_sfx_enabled', muted ? 'false' : 'true');
+    return !muted;
+  }
+
+  function play(type) {
+    if (muted) return;
+    try {
+      const ac = getContext();
+      if (!ac) return;
+      const now = ac.currentTime;
+
+      if (type === 'hover') {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(800, now);
+        osc.frequency.exponentialRampToValueAtTime(1200, now + 0.02);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.02);
+      } else if (type === 'click') {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.045);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      } else if (type === 'toggle') {
+        const osc1 = ac.createOscillator();
+        const osc2 = ac.createOscillator();
+        const gain = ac.createGain();
+        osc1.type = 'sine';
+        osc2.type = 'sine';
+        osc1.frequency.setValueAtTime(440, now);
+        osc2.frequency.setValueAtTime(880, now + 0.035);
+        gain.gain.setValueAtTime(0.045, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(ac.destination);
+        osc1.start(now);
+        osc2.start(now + 0.035);
+        osc1.stop(now + 0.035);
+        osc2.stop(now + 0.07);
+      } else if (type === 'crt') {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(1400, now + 0.06);
+        osc.frequency.linearRampToValueAtTime(110, now + 0.12);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } else if (type === 'unlock') {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          const start = now + idx * 0.065;
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.05, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.09);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(start);
+          osc.stop(start + 0.09);
+        });
+      }
+    } catch (e) {}
+  }
+
+  return { play, toggleMute, isMuted };
+})();
+
+/* ==========================================================================
+   INITIALIZATION & DATA PARSING
+   ========================================================================== */
 window.addEventListener('DOMContentLoaded', () => {
+  initStoredPreferences();
   parseAchievements();
 });
 
-function parseAchievements() {
-  const rawMap = {};
-  if (Array.isArray(rawData)) {
-    rawData.forEach(item => {
-      if (item.name) {
-        rawMap[item.name] = {
-          icon: (item.icon || '').replace(/^img\//, ''),
-          iconGray: (item.icon_gray || '').replace(/^img\//, ''),
-        };
+function initStoredPreferences() {
+  const savedCrt = localStorage.getItem('locachievs_crt_enabled');
+  if (savedCrt !== null) crtEnabled = savedCrt === 'true';
+  updateCrtDisplay();
+
+  const savedSfx = localStorage.getItem('locachievs_sfx_enabled');
+  updateSfxDisplay();
+
+  const savedSpoilers = localStorage.getItem('locachievs_spoilers_shown');
+  if (savedSpoilers !== null) globalSpoilersShown = savedSpoilers === 'true';
+  updateSpoilersDisplay();
+
+  const savedView = localStorage.getItem('locachievs_view_mode');
+  if (savedView && ['grid', 'compact', 'showcase'].includes(savedView)) {
+    viewMode = savedView;
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-view') === viewMode);
+    });
+  }
+}
+
+function extractText(val) {
+  if (!val) return '';
+  if (typeof val === 'string') return val.trim();
+  if (typeof val === 'object') {
+    if (val.english && typeof val.english === 'string') return val.english.trim();
+    for (const key of Object.keys(val)) {
+      if (key !== 'token' && typeof val[key] === 'string' && val[key].trim()) {
+        return val[key].trim();
       }
-    });
+    }
+    if (val.token && typeof val.token === 'string') return val.token.trim();
   }
-
-  let list = [];
-  if (Array.isArray(jsonData)) {
-    list = jsonData.map(item => {
-      const key = item.name || item.id || '?';
-      const info = rawMap[key] || {};
-      return {
-        id: key,
-        name: item.displayName || formatKey(key),
-        category: getCategory(key),
-        unlocked: item.earned === true || item.achieved === true || item.earned === 1,
-        time: item.earned_time || item.unlocktime || 0,
-        icon: info.icon || '',
-        iconGray: info.iconGray || '',
-      };
-    });
-  } else if (jsonData && typeof jsonData === 'object') {
-    list = Object.entries(jsonData).map(([key, val]) => {
-      const info = rawMap[key] || {};
-      return {
-        id: key,
-        name: formatKey(key),
-        category: getCategory(key),
-        unlocked: val.earned === true,
-        time: val.earned_time || 0,
-        icon: info.icon || '',
-        iconGray: info.iconGray || '',
-      };
-    });
-  }
-
-  achievements = list;
-  updateUI();
+  return String(val).trim();
 }
 
 function formatKey(key) {
-  const parts = key.split('_');
+  if (!key) return 'Unknown Achievement';
+  const parts = String(key).split('_');
   if (parts.length < 2) return key;
-  const catMap = { BIOME:'Biome', EQUIP:'Equip', EXPLO:'Explore', FEAT:'Feat', FIGHT:'Fight' };
-  const prefix = parts[0];
-  const label  = catMap[prefix] || toTitle(prefix);
-  const rest   = parts.slice(1).map(toTitle).join(' ');
+  const catMap = { BIOME: 'Biome', EQUIP: 'Equip', EXPLO: 'Explore', FEAT: 'Feat', FIGHT: 'Fight', ACH: 'Ach' };
+  const prefix = parts[0].toUpperCase();
+  const label = catMap[prefix] || toTitle(prefix);
+  const rest = parts.slice(1).map(toTitle).join(' ');
   return `${label}: ${rest}`;
 }
 
-function toTitle(s) { return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(); }
+function toTitle(s) {
+  if (!s) return '';
+  return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+}
 
 function getCategory(key) {
-  const p = key.split('_')[0].toUpperCase();
-  const map = { BIOME:'BIOME', EQUIP:'EQUIP', EXPLO:'EXPLORE', FEAT:'FEAT', FIGHT:'FIGHT' };
-  return map[p] || p;
+  if (!key) return 'GENERAL';
+  const prefix = String(key).split('_')[0].toUpperCase();
+  const map = { BIOME: 'BIOME', EQUIP: 'EQUIP', EXPLO: 'EXPLORE', FEAT: 'FEAT', FIGHT: 'FIGHT' };
+  return map[prefix] || (prefix.length > 1 ? prefix : 'GENERAL');
+}
+
+function parseAchievements() {
+  const itemsMap = new Map();
+
+  // Ingest canonical schema from rawData if available
+  if (Array.isArray(rawData) && rawData.length > 0) {
+    rawData.forEach(item => {
+      if (!item || !item.name) return;
+      const key = String(item.name);
+      itemsMap.set(key, {
+        id: key,
+        name: extractText(item.displayName) || formatKey(key),
+        description: extractText(item.description),
+        category: getCategory(key),
+        hidden: item.hidden === 1 || item.hidden === true,
+        unlocked: false,
+        time: 0,
+        icon: (item.icon || '').replace(/^img[\\/]/, ''),
+        iconGray: (item.icon_gray || '').replace(/^img[\\/]/, '')
+      });
+    });
+  }
+
+  // Merge save progress from jsonData
+  if (Array.isArray(jsonData)) {
+    jsonData.forEach(item => {
+      if (!item) return;
+      const key = String(item.name || item.id || '');
+      if (!key) return;
+      const existing = itemsMap.get(key) || {
+        id: key,
+        name: formatKey(key),
+        description: '',
+        category: getCategory(key),
+        hidden: false,
+        icon: '',
+        iconGray: ''
+      };
+      existing.unlocked = item.earned === true || item.achieved === true || item.earned === 1;
+      existing.time = item.earned_time || item.unlocktime || 0;
+      itemsMap.set(key, existing);
+    });
+  } else if (jsonData && typeof jsonData === 'object') {
+    Object.entries(jsonData).forEach(([key, val]) => {
+      if (!key) return;
+      const existing = itemsMap.get(key) || {
+        id: key,
+        name: formatKey(key),
+        description: '',
+        category: getCategory(key),
+        hidden: false,
+        icon: '',
+        iconGray: ''
+      };
+      if (val && typeof val === 'object') {
+        existing.unlocked = val.earned === true || val.achieved === true || val.earned === 1;
+        existing.time = val.earned_time || val.unlocktime || 0;
+      }
+      itemsMap.set(key, existing);
+    });
+  }
+
+  const list = Array.from(itemsMap.values());
+
+  // GamerScore / XP calculation (standard 1000 G distribution)
+  const totalAch = list.length;
+  const baseXP = totalAch > 0 ? Math.max(5, Math.floor(1000 / totalAch)) : 0;
+  list.forEach(a => {
+    a.xp = baseXP;
+  });
+
+  achievements = list;
+  initHeaderTitle();
+  updateUI();
+}
+
+function initHeaderTitle() {
+  try {
+    const filename = window.location.pathname.split('/').pop() || '';
+    if (filename.endsWith('.html') && !filename.toLowerCase().startsWith('template')) {
+      const clean = decodeURIComponent(filename.replace(/\.html$/i, '')).replace(/_/g, ' ');
+      document.title = `${clean} - Achievements Chronicle`;
+      const titleEl = document.getElementById('header-title');
+      if (titleEl) titleEl.textContent = clean.toUpperCase();
+    }
+  } catch (e) {}
 }
 
 function resolveIcon(ach) {
-  if (ach.icon && iconMap[ach.icon.toLowerCase()]) return iconMap[ach.icon.toLowerCase()];
-  if (ach.iconGray && iconMap[ach.iconGray.toLowerCase()]) return iconMap[ach.iconGray.toLowerCase()];
-  
+  const targetIcons = ach.unlocked
+    ? [ach.icon, ach.iconGray]
+    : [ach.iconGray, ach.icon];
+
+  for (const ic of targetIcons) {
+    if (ic) {
+      const clean = ic.toLowerCase().replace(/^img[\\/]/, '');
+      if (iconMap[clean]) return iconMap[clean];
+      if (iconMap[ic.toLowerCase()]) return iconMap[ic.toLowerCase()];
+    }
+  }
+
   const id = ach.id.toLowerCase();
-  const extensions = ['.png', '.jpg', '.jpeg', '.webp', '.gif'];
+  const extensions = ['.png', '.jpg', '.jpeg', '.webp', '.gif', ''];
   for (const ext of extensions) {
-    if (iconMap[id + ext]) return iconMap[id + ext];
+    const cand = id + ext;
+    if (iconMap[cand]) return iconMap[cand];
   }
   return null;
 }
 
+function formatDate(timestamp) {
+  if (!timestamp) return '';
+  const d = new Date(timestamp * 1000);
+  if (isNaN(d.getTime())) return '';
+  const pad = n => String(n).padStart(2, '0');
+  const y = d.getFullYear();
+  const m = pad(d.getMonth() + 1);
+  const day = pad(d.getDate());
+  const hh = pad(d.getHours());
+  const mm = pad(d.getMinutes());
+  return `${y}-${m}-${day} ${hh}:${mm}`;
+}
+
+function getRank(pct) {
+  if (pct >= 100) return 'RANK: COMPLETIONIST APEX';
+  if (pct >= 75)  return 'RANK: ELITE MASTER';
+  if (pct >= 50)  return 'RANK: VETERAN AGENT';
+  if (pct >= 25)  return 'RANK: SPECIALIST';
+  return 'RANK: ROOKIE OPERATIVE';
+}
+
+/* ==========================================================================
+   UI UPDATES & RENDERING
+   ========================================================================== */
 function updateUI() {
   const total = achievements.length;
   const done  = achievements.filter(a => a.unlocked).length;
-  const pct   = total ? Math.round(done / total * 100) : 0;
-  const cats  = [...new Set(achievements.map(a => a.category))];
+  const pct   = total > 0 ? Math.round((done / total) * 100) : 0;
+  const cats  = [...new Set(achievements.map(a => a.category))].filter(Boolean);
 
+  const earnedXP = achievements.filter(a => a.unlocked).reduce((sum, a) => sum + (a.xp || 0), 0);
+  const totalXP  = achievements.reduce((sum, a) => sum + (a.xp || 0), 0);
+
+  // Update telemetry stats
   document.getElementById('s-done').textContent  = done;
   document.getElementById('s-total').textContent = total;
-  document.getElementById('s-pct').textContent   = pct + '%';
+  document.getElementById('s-pct').textContent   = `${pct}%`;
+  document.getElementById('s-xp').textContent    = `${earnedXP} / ${totalXP} G`;
   document.getElementById('s-cats').textContent  = cats.length;
 
-  document.getElementById('prog-pct').textContent = pct + '%';
-  setTimeout(() => { document.getElementById('prog-fill').style.width = pct + '%'; }, 80);
+  // Header status line
+  document.getElementById('header-sub').textContent =
+    `${done} of ${total} Completed • ${pct}% Quest Mastery • ${earnedXP} / ${totalXP} GamerScore XP`;
 
-  const cbEl = document.getElementById('cat-btns');
-  cbEl.innerHTML = cats.map(c =>
-    `<button class="cat-btn" data-cat="${c}" onclick="setFilter('${c}',this)">${c}</button>`
-  ).join('');
+  // Progress bar & Rank HUD
+  document.getElementById('prog-pct').textContent = `${pct}%`;
+  document.getElementById('rank-badge').textContent = getRank(pct);
 
-  document.getElementById('header-sub').textContent = `${done} / ${total} Achievements Completed • ${pct}% Completion`;
+  setTimeout(() => {
+    const fillEl = document.getElementById('prog-fill');
+    if (fillEl) fillEl.style.width = `${pct}%`;
+  }, 100);
 
-  render();
-}
-
-function setFilter(cat, btn) {
-  activeFilter = cat;
-  statusFilter = 'all';
-  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  render();
-}
-
-function setStatusFilter(st, btn) {
-  statusFilter = st;
-  activeFilter = 'ALL';
-  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  render();
-}
-
-function getFiltered() {
-  const q = (document.getElementById('search')?.value || '').toLowerCase().trim();
-  return achievements.filter(a => {
-    const passC = activeFilter === 'ALL' || a.category === activeFilter;
-    const passS = statusFilter === 'all'
-      || (statusFilter === 'unlocked' && a.unlocked)
-      || (statusFilter === 'locked'   && !a.unlocked);
-    const passQ = !q || a.id.toLowerCase().includes(q) || a.name.toLowerCase().includes(q);
-    return passC && passS && passQ;
+  // Milestone ticks highlight
+  const milestones = [0, 25, 50, 75, 100];
+  milestones.forEach(m => {
+    const tick = document.getElementById(`tick-${m}`);
+    if (tick) tick.classList.toggle('reached', pct >= m);
   });
+
+  // Dynamic category chips
+  const cbEl = document.getElementById('cat-btns');
+  if (cbEl) {
+    if (cats.length > 1) {
+      cbEl.innerHTML = cats.map(c =>
+        `<button class="hud-btn cat-chip" data-cat="${escHtml(c)}" onmouseenter="RetroAudio.play('hover')" onclick="setCategoryFilter('${escHtml(c)}', this)">${escHtml(c)}</button>`
+      ).join('');
+    } else {
+      cbEl.innerHTML = '';
+    }
+  }
+
+  render();
+}
+
+function getFilteredAndSorted() {
+  const q = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+
+  let list = achievements.filter(a => {
+    const passCat = activeCategoryFilter === 'ALL' || a.category === activeCategoryFilter;
+
+    let passStatus = true;
+    if (activeStatusFilter === 'unlocked') passStatus = a.unlocked;
+    else if (activeStatusFilter === 'locked') passStatus = !a.unlocked;
+    else if (activeStatusFilter === 'secret') passStatus = a.hidden;
+
+    let passSearch = true;
+    if (q) {
+      const matchName = a.name.toLowerCase().includes(q);
+      const matchId   = a.id.toLowerCase().includes(q);
+      const matchDesc = (a.description || '').toLowerCase().includes(q);
+      const matchCat  = a.category.toLowerCase().includes(q);
+      passSearch = matchName || matchId || matchDesc || matchCat;
+    }
+
+    return passCat && passStatus && passSearch;
+  });
+
+  if (sortMode === 'time') {
+    list.sort((a, b) => (b.time || 0) - (a.time || 0));
+  } else if (sortMode === 'name') {
+    list.sort((a, b) => a.name.localeCompare(b.name));
+  } else if (sortMode === 'xp') {
+    list.sort((a, b) => (b.xp || 0) - (a.xp || 0));
+  } else {
+    list.sort((a, b) => {
+      if (a.unlocked && !b.unlocked) return -1;
+      if (!a.unlocked && b.unlocked) return 1;
+      if (a.unlocked && b.unlocked) return (b.time || 0) - (a.time || 0);
+      return 0;
+    });
+  }
+
+  return list;
 }
 
 function render() {
-  const main     = document.getElementById('main');
-  const filtered = getFiltered();
+  const container = document.getElementById('achievements-container');
+  const filtered  = getFilteredAndSorted();
+
+  container.className = `ach-container view-${viewMode}`;
 
   if (!filtered.length) {
-    main.innerHTML = `<div class="empty"><h3>NO RESULTS</h3><p>No achievements found</p></div>`;
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-title">NO ACHIEVEMENTS FOUND</div>
+        <div class="empty-sub">No mission records match current telemetry filters.</div>
+      </div>`;
     return;
   }
 
-  const unlocked = filtered.filter(a => a.unlocked).sort((a,b) => (b.time||0) - (a.time||0));
-  const locked   = filtered.filter(a => !a.unlocked);
+  if (activeStatusFilter === 'all') {
+    const unlocked = filtered.filter(a => a.unlocked);
+    const locked   = filtered.filter(a => !a.unlocked);
 
-  let html = '';
-  if (unlocked.length) {
-    html += sectionHead(`UNLOCKED — ${unlocked.length}`, 'gold');
-    html += `<div class="ach-grid">`;
-    unlocked.forEach((a, i) => { html += card(a, i); });
+    let html = '';
+    if (unlocked.length) {
+      html += sectionHead(`UNLOCKED ARCHIVES [${unlocked.length}]`, 'amber');
+      html += `<div class="ach-container view-${viewMode}">`;
+      unlocked.forEach(a => { html += renderCard(a); });
+      html += `</div>`;
+    }
+    if (locked.length) {
+      html += sectionHead(`LOCKED ARCHIVES [${locked.length}]`, 'muted');
+      html += `<div class="ach-container view-${viewMode}">`;
+      locked.forEach(a => { html += renderCard(a); });
+      html += `</div>`;
+    }
+    container.className = 'ach-sections-wrap';
+    container.innerHTML = html;
+  } else {
+    let title = 'FILTERED ACHIEVEMENTS';
+    if (activeStatusFilter === 'unlocked') title = 'UNLOCKED ARCHIVES';
+    else if (activeStatusFilter === 'locked') title = 'LOCKED ARCHIVES';
+    else if (activeStatusFilter === 'secret') title = 'CLASSIFIED ARCHIVES';
+
+    let html = sectionHead(`${title} [${filtered.length}]`, 'cyan');
+    html += `<div class="ach-container view-${viewMode}">`;
+    filtered.forEach(a => { html += renderCard(a); });
     html += `</div>`;
+    container.className = 'ach-sections-wrap';
+    container.innerHTML = html;
   }
-  if (locked.length) {
-    html += sectionHead(`LOCKED — ${locked.length}`, 'muted');
-    html += `<div class="ach-grid">`;
-    locked.forEach((a, i) => { html += card(a, i + unlocked.length); });
-    html += `</div>`;
-  }
-  main.innerHTML = html;
 }
 
-function sectionHead(label, cls) {
-  return `<div class="section-head"><div class="section-line"></div><span class="section-lbl ${cls}">${label}</span><div class="section-line"></div></div>`;
-}
-
-function card(a, idx) {
-  const cls     = a.unlocked ? 'unlocked' : 'locked';
-  const delay   = Math.min(idx * 0.025, 0.4);
-  const iconURL = resolveIcon(a);
-  const fallbackChar = '+';
-
-  const iconHtml = iconURL
-    ? `<img src="${iconURL}" alt="${escHtml(a.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><div class="fallback" style="display:none">${fallbackChar}</div>`
-    : `<div class="fallback">${fallbackChar}</div>`;
-
-  const badge = a.unlocked ? `<span class="badge badge-done">DONE</span>` : `<span class="badge badge-lock">LOCKED</span>`;
-
-  let dateStr = '';
-  if (a.unlocked && a.time) {
-    const d = new Date(a.time * 1000);
-    if (!isNaN(d)) dateStr = `<span class="ach-date">${d.toLocaleDateString('en-GB')}</span>`;
-  }
-
+function sectionHead(label, color) {
   return `
-    <div class="ach-card ${cls}" style="animation-delay:${delay}s">
-      <div class="ach-icon">${iconHtml}</div>
-      <div class="ach-body">
-        <span class="ach-cat">${a.category}</span>
-        <div class="ach-name">${escHtml(a.name)}</div>
-        <div class="ach-id">${escHtml(a.id)}</div>
-        <div class="ach-foot">${badge}${dateStr}</div>
+    <div class="section-head">
+      <div class="section-line"></div>
+      <span class="section-lbl ${color}">${label}</span>
+      <div class="section-line"></div>
+    </div>`;
+}
+
+function renderCard(a) {
+  const isSecret = a.hidden && !a.unlocked;
+  const isRevealed = globalSpoilersShown || revealedSecrets.has(a.id);
+
+  let titleText = escHtml(a.name);
+  let descText = escHtml(a.description || 'No additional mission parameter specifications provided.');
+  let catText = escHtml(a.category);
+  let stateClass = a.unlocked ? 'unlocked' : (a.hidden ? 'locked classified' : 'locked');
+
+  let revealActionHtml = '';
+  if (isSecret && !isRevealed) {
+    titleText = '[CLASSIFIED ARCHIVE]';
+    descText = 'Classified secret parameters. Unlock in-game or reveal classified archive.';
+    revealActionHtml = `<button class="reveal-btn" onmouseenter="RetroAudio.play('hover')" onclick="revealSecret('${escHtml(a.id)}', event)">[REVEAL]</button>`;
+  }
+
+  const iconURL = (isSecret && !isRevealed) ? null : resolveIcon(a);
+  const fallbackChar = '+';
+  const iconHtml = iconURL
+    ? `<img src="${iconURL}" alt="${escHtml(a.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"/><div class="icon-fallback" style="display:none;">${fallbackChar}</div>`
+    : `<div class="icon-fallback">${fallbackChar}</div>`;
+
+  let badgeHtml = '';
+  if (a.unlocked) {
+    badgeHtml = a.hidden
+      ? `<span class="ach-badge badge-unlocked">[SECRET UNLOCKED]</span>`
+      : `<span class="ach-badge badge-unlocked">[COMPLETE]</span>`;
+  } else if (a.hidden) {
+    badgeHtml = `<span class="ach-badge badge-secret">[SECRET]</span>`;
+  } else {
+    badgeHtml = `<span class="ach-badge badge-locked">[LOCKED]</span>`;
+  }
+
+  let dateHtml = '';
+  if (a.unlocked && a.time) {
+    dateHtml = `<span class="ach-date">${formatDate(a.time)}</span>`;
+  }
+
+  if (viewMode === 'compact') {
+    return `
+      <div class="ach-card compact-row ${stateClass}">
+        <div class="ach-icon-box">${iconHtml}</div>
+        <div class="compact-body">
+          <div class="compact-header">
+            <span class="ach-title">${titleText}</span>
+            <span class="ach-cat-tag">${catText}</span>
+          </div>
+          <div class="compact-desc">${descText}</div>
+        </div>
+        <div class="compact-meta">
+          <span class="ach-xp-tag">+${a.xp}G</span>
+          ${badgeHtml}
+          ${dateHtml}
+          ${revealActionHtml}
+        </div>
+      </div>`;
+  }
+
+  if (viewMode === 'showcase') {
+    return `
+      <div class="ach-card showcase-card ${stateClass}">
+        <div class="showcase-left">
+          <div class="ach-icon-box">${iconHtml}</div>
+          ${badgeHtml}
+          <span class="ach-xp-tag">+${a.xp} GAMERSCORE</span>
+        </div>
+        <div class="showcase-right">
+          <div class="showcase-top-meta">
+            <span class="ach-cat-tag">${catText}</span>
+            <span class="ach-id-code">#${escHtml(a.id)}</span>
+          </div>
+          <div class="ach-title">${titleText}</div>
+          <div class="ach-desc">${descText}</div>
+          <div class="showcase-footer">
+            ${dateHtml}
+            ${revealActionHtml}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // Default: Grid View
+  return `
+    <div class="ach-card grid-card ${stateClass}">
+      <div class="card-top-row">
+        <div class="card-top-left">
+          <span class="ach-cat-tag">${catText}</span>
+          <span class="ach-xp-tag">+${a.xp}G</span>
+        </div>
+        ${badgeHtml}
+      </div>
+      <div class="card-main-content">
+        <div class="ach-icon-box">${iconHtml}</div>
+        <div class="ach-info">
+          <div class="ach-title">${titleText}</div>
+          <div class="ach-desc">${descText}</div>
+        </div>
+      </div>
+      <div class="card-bottom-row">
+        <span class="ach-id-code">#${escHtml(a.id)}</span>
+        ${dateHtml}
+        ${revealActionHtml}
       </div>
     </div>`;
 }
 
 function escHtml(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  if (s === null || s === undefined) return '';
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+/* ==========================================================================
+   INTERACTIONS: FILTERS, VIEW MODES, SEARCH, CRT, AUDIO & SPOILERS
+   ========================================================================== */
+function setStatusFilter(status, btn) {
+  activeStatusFilter = status;
+  document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  RetroAudio.play('click');
+  render();
+}
+
+function setCategoryFilter(cat, btn) {
+  if (activeCategoryFilter === cat) {
+    activeCategoryFilter = 'ALL';
+    if (btn) btn.classList.remove('active');
+  } else {
+    activeCategoryFilter = cat;
+    document.querySelectorAll('.cat-chip').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+  RetroAudio.play('click');
+  render();
+}
+
+function setViewMode(mode) {
+  viewMode = mode;
+  localStorage.setItem('locachievs_view_mode', mode);
+  document.querySelectorAll('.view-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-view') === mode);
+  });
+  RetroAudio.play('click');
+  render();
+}
+
+function setSortMode(mode, btn) {
+  sortMode = mode;
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  RetroAudio.play('click');
+  render();
+}
+
+function onSearchInput() {
+  const val = (document.getElementById('search-input')?.value || '').trim();
+  const clearBtn = document.getElementById('search-clear-btn');
+  if (clearBtn) clearBtn.style.display = val ? 'block' : 'none';
+  render();
+}
+
+function clearSearch() {
+  const input = document.getElementById('search-input');
+  if (input) input.value = '';
+  const clearBtn = document.getElementById('search-clear-btn');
+  if (clearBtn) clearBtn.style.display = 'none';
+  RetroAudio.play('click');
+  render();
+}
+
+function toggleSpoilers() {
+  globalSpoilersShown = !globalSpoilersShown;
+  localStorage.setItem('locachievs_spoilers_shown', globalSpoilersShown ? 'true' : 'false');
+  updateSpoilersDisplay();
+  RetroAudio.play('toggle');
+  render();
+}
+
+function updateSpoilersDisplay() {
+  const btn = document.getElementById('btn-spoilers');
+  if (btn) {
+    btn.textContent = globalSpoilersShown ? '[SPOILERS: REVEALED]' : '[SPOILERS: HIDDEN]';
+    btn.classList.toggle('active', globalSpoilersShown);
+  }
+}
+
+function revealSecret(id, event) {
+  if (event) event.stopPropagation();
+  revealedSecrets.add(id);
+  RetroAudio.play('unlock');
+  render();
+}
+
+function toggleSfx() {
+  const active = RetroAudio.toggleMute();
+  updateSfxDisplay();
+  if (active) RetroAudio.play('toggle');
+}
+
+function updateSfxDisplay() {
+  const btn = document.getElementById('btn-sfx');
+  const active = !RetroAudio.isMuted();
+  if (btn) {
+    btn.textContent = active ? '[SFX: ON]' : '[SFX: OFF]';
+    btn.classList.toggle('active', active);
+  }
+}
+
+function toggleCrt() {
+  crtEnabled = !crtEnabled;
+  localStorage.setItem('locachievs_crt_enabled', crtEnabled ? 'true' : 'false');
+  updateCrtDisplay();
+  RetroAudio.play('crt');
+}
+
+function updateCrtDisplay() {
+  const overlay = document.getElementById('crt-overlay');
+  const btn = document.getElementById('btn-crt');
+  if (overlay) overlay.style.display = crtEnabled ? 'block' : 'none';
+  if (btn) {
+    btn.textContent = crtEnabled ? '[CRT: ON]' : '[CRT: OFF]';
+    btn.classList.toggle('active', crtEnabled);
+  }
 }
 </script>
 </body>

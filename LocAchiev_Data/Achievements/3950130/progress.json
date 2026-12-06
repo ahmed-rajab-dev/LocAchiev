@@ -1,0 +1,138 @@
+{
+  "APPLY_LZU": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ARREST_CHILD": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ARREST_ZORAN": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BAD_GAME": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FAIL": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FINISH": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIVE_OUT_OF_FIVE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FROG_MAN": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FROG_MEMBER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GAMBLING_ADDICT": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GOOD_GAME": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "HEARTBREAKER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "HONK": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "LEAVE_EARLY": {
+    "earned": true,
+    "earned_time": 1786490146
+  },
+  "LEVEL_1": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "LEVEL_10": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "LEVEL_2": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "LEVEL_3": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "LEVEL_4": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "LEVEL_5": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "LEVEL_6": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "LEVEL_7": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "LEVEL_8": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "LEVEL_9": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MAJOR_CRIME": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOLEMAN_PEEP": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MULTIPLE_DELETE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "NEWSPAPER_HEADLINE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "PICTURES_OF_YOU": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "PINK_SLIP": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SQL_CREATOR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SQL_EXPERT": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "VACATION": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "WEBTROTTER": {
+    "earned": false,
+    "earned_time": 0
+  }
+}

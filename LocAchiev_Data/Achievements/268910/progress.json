@@ -1,0 +1,170 @@
+{
+  "ARankWorld1": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ARankWorld2": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ARankWorld3": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ARankWorld4": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ARankWorldDLC": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BadEnding": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BoughtAllItems": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ChaliceSuperWin": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CompleteDevil": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CompleteDicePalace": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CompleteWorld1": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CompleteWorld2": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CompleteWorld3": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CompleteWorldDLC": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatAllKOG": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatBoss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatBossAsChalice": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatBossDLCWeapon": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatBossNoMinions": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatDevilPhase2": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatKOGGauntlet": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatSaltbaker": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatXBossesAsChalice": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ExWin": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FoundAllLevelMoney": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FoundAllMoney": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FoundSecretPassage": {
+    "earned": true,
+    "earned_time": 1789473438
+  },
+  "GoodEnding": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "HP9": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "NewGamePlus": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "NoHitsTaken": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "NoHitsTakenDicePalace": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "PacifistRun": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Paladin": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ParryApprentice": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ParryChain": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ParryMaster": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SRank": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SRankAnyDLC": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SmallPlaneOnlyWin": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SuperWin": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "UnlockedAllSupers": {
+    "earned": false,
+    "earned_time": 0
+  }
+}

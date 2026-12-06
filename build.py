@@ -9,6 +9,14 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
+from achievement_store import (
+    get_store_achievement_stats,
+    get_store_paths,
+    load_game_from_store,
+    save_game_achievements,
+    sync_achievement_stores,
+)
+
 # Resolve working base directory (works for both .py script and frozen .exe)
 if getattr(sys, "frozen", False):
     BASE_DIR = Path(sys.executable).parent.resolve()
@@ -16,6 +24,66 @@ else:
     BASE_DIR = Path(__file__).parent.resolve()
 
 console = Console()
+
+WATCH_STATE_FILENAME = "build_state.json"
+
+
+def _file_signature(path):
+    """
+    Returns a compact fingerprint (size + nanosecond mtime) for a file.
+    Used by the background watcher to detect unchanged achievement inputs.
+    """
+    if not path:
+        return None
+    try:
+        stat = Path(path).stat()
+        return [int(stat.st_size), int(stat.st_mtime_ns)]
+    except OSError:
+        return None
+
+
+def _directory_signature(path):
+    """
+    Returns a compact fingerprint (file count + total bytes + newest mtime)
+    for a directory. Used to detect changed icon sets without hashing every file.
+    """
+    if not path:
+        return None
+    directory = Path(path)
+    if not directory.is_dir():
+        return None
+
+    file_count = 0
+    total_size = 0
+    newest_mtime = 0
+    try:
+        for item in directory.iterdir():
+            if not item.is_file():
+                continue
+            stat = item.stat()
+            file_count += 1
+            total_size += stat.st_size
+            newest_mtime = max(newest_mtime, stat.st_mtime_ns)
+    except OSError:
+        return None
+    return [file_count, total_size, newest_mtime]
+
+
+def _load_build_state(state_file):
+    """Loads the incremental build state dictionary, tolerating missing/corrupt files."""
+    try:
+        with open(state_file, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_build_state(state_file, state):
+    """Persists the incremental build state so unchanged pages can be skipped."""
+    state_file.parent.mkdir(parents=True, exist_ok=True)
+    with open(state_file, "w", encoding="utf-8") as f:
+        json.dump(state, f, indent=2, ensure_ascii=False, sort_keys=True)
 
 
 def download_cover_image(image_url, dest_file):
@@ -176,11 +244,28 @@ def get_game_achievement_stats(gse_base_path, app_id, default_total=0):
     return 0, default_total, pct
 
 
-def build_achievements():
+def build_achievements(incremental=False, console_override=None):
+    """
+    Compiles persistent achievement data into standalone HTML pages and index.html.
+
+    Args:
+        incremental: When True (used by the background watcher), pages whose
+            progress/schema/icons/template signatures are unchanged since the last
+            successful build are skipped instead of being re-encoded and rewritten.
+        console_override: Optional rich Console used by the watcher for headless logging.
+
+    Returns:
+        dict | None: Cycle statistics, or None when a critical prerequisite is missing.
+    """
+    global console
+    if console_override is not None:
+        console = console_override
+
     console.print(
         Panel.fit(
             "[bold cyan]Achievement Standalone Builder & Web Publisher (Sketch UI)[/bold cyan]\n"
-            f"[dim]Base Directory: {BASE_DIR}[/dim]",
+            f"[dim]Base Directory: {BASE_DIR}[/dim]\n"
+            f"[dim]Mode: {'Incremental (watcher)' if incremental else 'Full rebuild'}[/dim]",
             border_style="cyan",
         )
     )
@@ -190,12 +275,17 @@ def build_achievements():
     index_file = BASE_DIR / "index.html"
     output_dir = BASE_DIR / "Hall of Fame"
     output_done_dir = BASE_DIR / "gbe_settings_generator" / "_OUTPUT_DONE"
+    local_store_root, appdata_store_root = get_store_paths(BASE_DIR)
 
     appdata = os.environ.get("APPDATA")
     if appdata:
         gse_base_path = Path(appdata) / "GSE Saves"
     else:
         gse_base_path = Path.home() / "AppData" / "Roaming" / "GSE Saves"
+
+    build_state_file = BASE_DIR / "LocAchiev_Data" / WATCH_STATE_FILENAME
+    build_state = _load_build_state(build_state_file) if incremental else {}
+    build_state_changed = False
 
     # -------------------------------------------------------------
     # 0. Check Required Files
@@ -219,7 +309,7 @@ def build_achievements():
     # -------------------------------------------------------------
     # 1. Read main template and games database
     # -------------------------------------------------------------
-    console.print("\n[bold cyan][1/4] Loading template and database...[/bold cyan]")
+    console.print("\n[bold cyan][1/6] Loading template and database...[/bold cyan]")
     try:
         with open(template_file, "r", encoding="utf-8") as f:
             template = f.read()
@@ -238,60 +328,137 @@ def build_achievements():
         console.print(f" [bold red][FAILED][/bold red] Error reading games.json: {e}")
         return
 
+    games_snapshot = json.dumps(games, sort_keys=True, ensure_ascii=False)
+
     # -------------------------------------------------------------
-    # 2. Filter PREPARED games
+    # 2. Identify PREPARED/DONE games & update/store achievement data
     # -------------------------------------------------------------
-    console.print("\n[bold cyan][2/4] Identifying PREPARED games...[/bold cyan]")
-    prepared_games = [
+    console.print("\n[bold cyan][2/6] Identifying PREPARED/DONE games & updating persistent store...[/bold cyan]")
+    eligible_games = [
         g for g in games.values()
-        if g.get("status") == "prepared" and g.get("appid")
+        if g.get("status") in ("prepared", "done") and g.get("appid")
     ]
 
     console.print(
-        f" [bold green][OK][/bold green] Found [bold yellow]{len(prepared_games)}[/bold yellow] game(s) ready for build."
+        f" [bold green][OK][/bold green] Found [bold yellow]{len(eligible_games)}[/bold yellow] eligible game(s)."
+    )
+
+    stored_created = 0
+    stored_updated = 0
+    for game in eligible_games:
+        game_name = game.get("name", "Unknown Game")
+        app_id = str(game.get("appid"))
+        safe_name = re.sub(r'[^a-zA-Z0-9]', '_', game_name)
+        html_filename = f"{safe_name}.html"
+
+        raw_path, img_path = find_game_steam_settings(game)
+        gse_ach_path = gse_base_path / app_id / "achievements.json"
+        playtime_path = gse_base_path / app_id / "playtime.txt"
+
+        if not gse_ach_path.exists() and not (local_store_root / app_id / "progress.json").exists():
+            console.print(
+                f"  [dim yellow][SKIP][/dim yellow] {game_name} (AppID: {app_id}): No GSE Saves or stored progress yet."
+            )
+            continue
+
+        changed, action = save_game_achievements(
+            store_root=local_store_root,
+            app_id=app_id,
+            game_name=game_name,
+            html_file=html_filename,
+            gse_ach_path=gse_ach_path,
+            raw_schema_path=raw_path,
+            img_dir=img_path,
+            playtime_path=playtime_path,
+        )
+        if action == "created":
+            stored_created += 1
+            console.print(f"  [bold green][STORED][/bold green] {game_name} (AppID: {app_id}) -> LocAchiev_Data/Achievements/{app_id}")
+        elif action == "updated":
+            stored_updated += 1
+            console.print(f"  [bold green][UPDATED][/bold green] {game_name} (AppID: {app_id}) -> LocAchiev_Data/Achievements/{app_id}")
+        else:
+            console.print(f"  [dim][OK][/dim] {game_name} (AppID: {app_id}): Store already up to date.")
+
+    # -------------------------------------------------------------
+    # 3. Sync persistent stores (LocAchiev_Data <-> AppData/Roaming)
+    # -------------------------------------------------------------
+    console.print("\n[bold cyan][3/6] Syncing achievement stores (AppData <-> LocAchiev_Data)...[/bold cyan]")
+    console.print(f" [dim]Local Store  : {local_store_root}[/dim]")
+    console.print(f" [dim]AppData Store: {appdata_store_root}[/dim]")
+
+    sync_stats = sync_achievement_stores(local_store_root, appdata_store_root)
+    console.print(
+        f" [bold green][SYNC][/bold green] Total: {sync_stats['total_games']} | "
+        f"To AppData: {sync_stats['synced_to_appdata']} | "
+        f"To Local: {sync_stats['synced_to_local']} | "
+        f"Merged Both: {sync_stats['merged_both']} | "
+        f"In Sync: {sync_stats['in_sync']}"
     )
 
     # -------------------------------------------------------------
-    # 3. Process PREPARED Games
+    # 4. Build HTML pages from Local Store (LocAchiev_Data)
     # -------------------------------------------------------------
     processed = 0
+    unchanged = 0
     skipped = 0
 
-    if prepared_games:
-        console.print("\n[bold cyan][3/4] Building achievement pages...[/bold cyan]")
-        for game in prepared_games:
+    if eligible_games:
+        console.print("\n[bold cyan][4/6] Building achievement pages from LocAchiev_Data...[/bold cyan]")
+        for game in eligible_games:
             game_name = game.get("name", "Unknown Game")
             app_id = str(game.get("appid"))
             console.print(f"\n [bold yellow]--- Processing: {game_name} (AppID: {app_id}) ---[/bold yellow]")
 
-            raw_path, img_path = find_game_steam_settings(game)
-            game_path = gse_base_path / app_id / "achievements.json"
+            progress_data, schema_data, store_icons_dir, _ = load_game_from_store(local_store_root, app_id)
+            raw_path, fallback_img_path = find_game_steam_settings(game)
 
-            if not raw_path or not raw_path.exists():
-                console.print(f"  [bold red]ERROR:[/bold red] RAW achievements.json not found for: {game_name}")
+            if not isinstance(progress_data, dict) or len(progress_data) == 0:
+                console.print(f"  [bold red][ERROR][/bold red] Stored progress.json not found for: {game_name} (AppID: {app_id})")
                 skipped += 1
                 continue
 
-            if not game_path.exists():
-                console.print(
-                    f"  [bold red]ERROR:[/bold red] GSE achievements.json not found at: {game_path}"
-                )
+            if not isinstance(schema_data, list) or len(schema_data) == 0:
+                if raw_path and raw_path.exists():
+                    try:
+                        with open(raw_path, "r", encoding="utf-8-sig") as f:
+                            schema_data = json.load(f)
+                    except Exception:
+                        schema_data = None
+
+            if not isinstance(schema_data, list) or len(schema_data) == 0:
+                console.print(f"  [bold red][ERROR][/bold red] Achievement schema not found for: {game_name}")
                 skipped += 1
                 continue
 
-            try:
-                with open(game_path, "r", encoding="utf-8") as f:
-                    json_content = f.read()
-                with open(raw_path, "r", encoding="utf-8") as f:
-                    raw_content = f.read()
-            except Exception as e:
-                console.print(f"  [bold red]ERROR reading JSON files:[/bold red] {e}")
-                skipped += 1
-                continue
+            img_path = store_icons_dir if (store_icons_dir and store_icons_dir.exists() and any(store_icons_dir.iterdir())) else fallback_img_path
+
+            safe_name = re.sub(r'[^a-zA-Z0-9]', '_', game_name)
+            html_filename = f"{safe_name}.html"
+            out_file = output_dir / html_filename
+            page_signature = None
+
+            if incremental:
+                store_dir = local_store_root / app_id
+                page_signature = {
+                    "template": _file_signature(template_file),
+                    "progress": _file_signature(store_dir / "progress.json"),
+                    "schema": _file_signature(store_dir / "schema.json"),
+                    "icons": _directory_signature(img_path),
+                }
+                if out_file.exists() and build_state.get(app_id) == page_signature:
+                    console.print(
+                        f"  [dim green][SKIP][/dim green] {game_name}: inputs unchanged since the last build."
+                    )
+                    unchanged += 1
+                    continue
+
+            json_content = json.dumps(progress_data, separators=(",", ":"), ensure_ascii=False)
+            raw_content = json.dumps(schema_data, separators=(",", ":"), ensure_ascii=False)
 
             # Base64 icon embedding
             icon_map = {}
-            if img_path.exists() and img_path.is_dir():
+            if img_path and img_path.exists() and img_path.is_dir():
                 file_count = 0
                 for img_file in img_path.iterdir():
                     if img_file.is_file():
@@ -305,10 +472,10 @@ def build_achievements():
                             icon_map[img_file.name.lower()] = f"data:{mime};base64,{b64}"
                             file_count += 1
                         except Exception as ie:
-                            console.print(f"  [yellow]WARNING: Failed to encode image {img_file.name}: {ie}[/yellow]")
-                console.print(f"  [bold green]Embedded:[/bold green] {file_count} images successfully.")
+                            console.print(f"  [yellow][WARN] Failed to encode image {img_file.name}: {ie}[/yellow]")
+                console.print(f"  [bold green][OK][/bold green] Embedded {file_count} icon(s) from store.")
             else:
-                console.print("  [yellow]WARNING: img folder not found. No icons embedded.[/yellow]")
+                console.print("  [yellow][WARN] Icon folder not found. No icons embedded.[/yellow]")
 
             icon_map_json = json.dumps(icon_map, separators=(",", ":"))
 
@@ -319,27 +486,34 @@ def build_achievements():
             output_html = output_html.replace("/*ICON_MAP_PLACEHOLDER*/{}", icon_map_json)
 
             output_dir.mkdir(parents=True, exist_ok=True)
-            safe_name = re.sub(r'[^a-zA-Z0-9]', '_', game_name)
-            html_filename = f"{safe_name}.html"
-            out_file = output_dir / html_filename
 
             try:
                 with open(out_file, "w", encoding="utf-8") as f:
                     f.write(output_html)
-                console.print(f"  [bold green]SUCCESS:[/bold green] Built page: {out_file.name}")
+                console.print(f"  [bold green][SUCCESS][/bold green] Built page: {out_file.name}")
 
                 # Update status in database
                 game["status"] = "done"
                 game["html_file"] = html_filename
                 processed += 1
+
+                if incremental:
+                    build_state[app_id] = page_signature
+                    build_state_changed = True
             except Exception as e:
-                console.print(f"  [bold red]ERROR writing output file:[/bold red] {e}")
+                console.print(f"  [bold red][ERROR][/bold red] Failed writing output file: {e}")
                 skipped += 1
+    else:
+        console.print("\n[bold cyan][4/6] No PREPARED/DONE games to build HTML pages for.[/bold cyan]")
+
+    if incremental and build_state_changed:
+        _save_build_state(build_state_file, build_state)
+        console.print(f" [bold green][OK][/bold green] Incremental build state saved to {build_state_file.name}.")
 
     # -------------------------------------------------------------
-    # 4. Check & Download Covers inside _OUTPUT_DONE/<game>/cover/
+    # 5. Check & Download Covers inside _OUTPUT_DONE/<game>/cover/
     # -------------------------------------------------------------
-    console.print("\n[bold cyan][4/5] Checking and caching game covers inside _OUTPUT_DONE...[/bold cyan]")
+    console.print("\n[bold cyan][5/6] Checking and caching game covers inside _OUTPUT_DONE...[/bold cyan]")
     output_done_dir.mkdir(parents=True, exist_ok=True)
     downloaded_covers = 0
     already_cached = 0
@@ -358,18 +532,22 @@ def build_achievements():
         console.print(f" [bold green][OK][/bold green] Downloaded {downloaded_covers} new cover(s) to '_OUTPUT_DONE/<game>/cover/'.")
     console.print(f" [bold green][OK][/bold green] {already_cached} cover(s) verified already cached in '_OUTPUT_DONE'.")
 
-    # Save database updates
-    try:
-        with open(games_json_file, "w", encoding="utf-8") as f:
-            json.dump(games, f, indent=2, ensure_ascii=False)
-        console.print(" [bold green][OK][/bold green] Database updated with cover paths and statuses.")
-    except Exception as e:
-        console.print(f" [bold red][ERROR][/bold red] Failed updating database: {e}")
+    # Save database updates (skip the write when nothing changed)
+    updated_snapshot = json.dumps(games, sort_keys=True, ensure_ascii=False)
+    if updated_snapshot != games_snapshot:
+        try:
+            with open(games_json_file, "w", encoding="utf-8") as f:
+                json.dump(games, f, indent=2, ensure_ascii=False)
+            console.print(" [bold green][OK][/bold green] Database updated with cover paths and statuses.")
+        except Exception as e:
+            console.print(f" [bold red][ERROR][/bold red] Failed updating database: {e}")
+    else:
+        console.print(" [dim green][SKIP][/dim green] games.json unchanged; no write needed.")
 
     # -------------------------------------------------------------
-    # 5. Update index.html with Sketch Layout UI
+    # 6. Update index.html with Sketch Layout UI
     # -------------------------------------------------------------
-    console.print("\n[bold cyan][5/5] Publishing index.html with Sketch Layout UI...[/bold cyan]")
+    console.print("\n[bold cyan][6/6] Publishing index.html with Sketch Layout UI...[/bold cyan]")
     if index_file.exists():
         html_files = list(output_dir.glob("*.html")) if output_dir.exists() else []
 
@@ -417,14 +595,16 @@ def build_achievements():
                 else:
                     genres_html = '<div class="game-genres"><span class="genre-tag">Game</span></div>'
 
-                # Calculate live progress from GSE Saves: "unlocked / total 🏆"
+                # Calculate progress from LocAchiev_Data store (fallback to GSE Saves)
                 default_tot = game_obj.get("total_achievements", 0)
-                unlocked, total, pct = get_game_achievement_stats(gse_base_path, app_id, default_tot)
+                unlocked, total, pct = get_store_achievement_stats(local_store_root, app_id, default_tot)
+                if total == 0 and unlocked == 0:
+                    unlocked, total, pct = get_game_achievement_stats(gse_base_path, app_id, default_tot)
 
                 # Layout matching User's Sketch:
                 # [ Image Box ]   [ game name ]
                 #                 [ game genres (red) ]
-                #                                          [ 15 / 121 🏆 ]
+                #                                          [ 15 / 121 ]
                 #                 [ =================================== ] (progress bar)
                 card_str = f"""    <a class="game-card" href="{target_path}" data-title="{display_name.lower()}" data-tags="{tags_str}">
       <div class="card-thumb-wrap">
@@ -437,7 +617,7 @@ def build_achievements():
         </div>
         <div class="card-progress-area">
           <div class="ach-stats-row">
-            <span class="ach-ratio">{unlocked} / {total} <span class="trophy-icon">🏆</span></span>
+            <span class="ach-ratio">{unlocked} / {total} <span class="trophy-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-2px;"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg></span></span>
           </div>
           <div class="progress-bar-track">
             <div class="progress-bar-fill" style="width: {pct}%;"></div>
@@ -753,7 +933,7 @@ footer {{
   </header>
 
   <div class="search-bar-wrap">
-    <input type="text" id="game-search" class="search-input" placeholder="🔍 SEARCH GAMES BY TITLE OR GENRE..." oninput="filterGames()" autocomplete="off"/>
+    <input type="text" id="game-search" class="search-input" placeholder="SEARCH GAMES BY TITLE OR GENRE..." oninput="filterGames()" autocomplete="off"/>
   </div>
 
   <main class="game-grid">
@@ -781,12 +961,21 @@ function filterGames() {{
 </body>
 </html>
 """
+        existing_index_html = ""
         try:
-            with open(index_file, "w", encoding="utf-8") as f:
-                f.write(full_index_html)
-            console.print(" [bold green][OK][/bold green] index.html successfully published with Sketch Layout UI!")
-        except Exception as e:
-            console.print(f" [bold red][ERROR][/bold red] Failed to update index.html: {e}")
+            existing_index_html = index_file.read_text(encoding="utf-8")
+        except Exception:
+            existing_index_html = ""
+
+        if existing_index_html == full_index_html:
+            console.print(" [dim green][SKIP][/dim green] index.html unchanged; no write needed.")
+        else:
+            try:
+                with open(index_file, "w", encoding="utf-8") as f:
+                    f.write(full_index_html)
+                console.print(" [bold green][OK][/bold green] index.html successfully published with Sketch Layout UI!")
+            except Exception as e:
+                console.print(f" [bold red][ERROR][/bold red] Failed to update index.html: {e}")
     else:
         console.print(" [yellow]WARNING: index.html not found! Skipping index update.[/yellow]")
 
@@ -797,8 +986,12 @@ function filterGames() {{
     summary_table.add_column("Metric", style="bold")
     summary_table.add_column("Value", style="green")
 
+    summary_table.add_row("Store Created (New)", str(stored_created))
+    summary_table.add_row("Store Updated", str(stored_updated))
+    summary_table.add_row("Synced Games (Total)", str(sync_stats["total_games"]))
     summary_table.add_row("New Pages Built", str(processed))
-    summary_table.add_row("Pages Skipped", str(skipped), style="yellow" if skipped > 0 else "green")
+    summary_table.add_row("Pages Unchanged (Skipped)", str(unchanged), style="green")
+    summary_table.add_row("Pages Skipped (Errors)", str(skipped), style="yellow" if skipped > 0 else "green")
     summary_table.add_row("Covers Downloaded (New)", str(downloaded_covers))
     summary_table.add_row("Covers Already Cached", str(already_cached))
     summary_table.add_row("Custom Sketch UI Published", "Yes" if index_file.exists() else "No")
@@ -814,6 +1007,19 @@ function filterGames() {{
         )
     )
 
+    return {
+        "eligible_games": len(eligible_games),
+        "store_created": stored_created,
+        "store_updated": stored_updated,
+        "pages_written": processed,
+        "pages_unchanged": unchanged,
+        "pages_skipped": skipped,
+        "covers_downloaded": downloaded_covers,
+        "covers_cached": already_cached,
+        "index_published": index_file.exists(),
+        "synced_games": sync_stats["total_games"],
+    }
+
 
 if __name__ == "__main__":
     try:
@@ -828,4 +1034,5 @@ if __name__ == "__main__":
         )
     finally:
         console.print()
-        console.input("[bold cyan]Press Enter to close this window...[/bold cyan]")
+        if sys.stdin is not None and sys.stdin.isatty():
+            console.input("[bold cyan]Press Enter to close this window...[/bold cyan]")

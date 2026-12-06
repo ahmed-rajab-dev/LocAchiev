@@ -1,0 +1,122 @@
+{
+  "AllJobs": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CollectAllAmmo": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CollectAllChest": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CollectAllHeart": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CollectAllIngredient": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CollectAllPouch": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CollectAllSamAbility": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CollectAllWeaponUp": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CollectFoodAll": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CollectGachaAll": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CollectGachaFirst": {
+    "earned": true,
+    "earned_time": 1790845359
+  },
+  "CollectGachaHalf": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CollectRecipeAll": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CollectRecipeFirst": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FightCooperation": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FightStoneKill": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MainEndCH1": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MainEndCH2": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MainEndCH3": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MainEndCH4": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MainEndCH5": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MainEndCH6": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MainEndCH7": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MainEndCH8": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MiniEndFake": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MiniEndTrue": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "NPC100": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "NPC50": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SaltBug": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SideQuests": {
+    "earned": false,
+    "earned_time": 0
+  }
+}

@@ -1,0 +1,362 @@
+{
+  "KR4_ACHIEVEMENT_ALADIN": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_APEX_PREDATOR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_ASRA_MAX": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_BARNY": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_BILBO_DOOR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_BLACKBROTHER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_BLACKBURN_RETURNS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_BONEFLINGERS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_BONEHART": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_BUILD_TOWERS_EASY": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_CALL_EARLY_WAVES": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_CHICKENS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_COYOTE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_CURSE_ME_KILTS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_DARKKNIGHTS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_DARK_SIDE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_DEFEAT_DWARF_KING": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_DEMOGORGON": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_DESTROY_MINE_CARTS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_DWARVES_KINGDOM_FULL": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_ELEPHANTS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_ELITEHARASSERS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_FARMER_JOE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_FEELS_GOOD_TO_BE_BACK": {
+    "earned": true,
+    "earned_time": 1792324347
+  },
+  "KR4_ACHIEVEMENT_FIND_THE_CAPT": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_FROGGER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_GARFIO": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_GLYPTODON": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_GOBLIRANGS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_GOLLUM": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_GOOD_DINOSAUR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_GROOT": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_GUMMY_BEARS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_HAMMERHOLD_FALL": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_HAPPY_NEW_YEAR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_HEROIC": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_HODOR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_HORN": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_HYPNOTOAD": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_ICESCULPTOR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_INCREDIBLES": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_INFERNALDEN": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_IRON": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_JOKULL": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_KERMIT": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_KILL_DWARF_ENGINEERS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_KILL_ENEMIES_EASY": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_KILL_ENEMIES_HARD": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_KILL_ENEMIES_MEDIUM": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_KILL_ENEMIES_WITH_VEZNAN_POWERS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_KING": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_LINIREA": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_MADAGASCAR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_MALAGAR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_MELTINGFURNACE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_MERCENARIES": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_MINE_CART_CARNAGE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_MOLE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_MONKEY_THREE_HEADS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_MOUSETHON": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_MUMMY": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_OLAF": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_OLOCH_MAX": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_ORCSDEN": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_ORCSHAMAN": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_PEERLESS_DEFENDER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_PIRATES_END": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_POLYX": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_PUMPKIN": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_ROCKETRIDERS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_SELL_TOWERS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_SHADOWARCHERS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_SHAOLIN_MASTER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_SHARK": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_SKIYETI": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_SLENDERMAN": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_SON_OF_FIRE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_SPAWN_REINFORCEMENTS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_SPIDERS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_SPIRITMAUSOLEUM": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_SUPREME_DEFENDER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_T800": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_THE_GILLMAN": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_THE_THING": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_THIS_IS_THE_WAY": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_TREASURE_MAP": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_TROLL": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_VERUK_MAX": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_WINTERLORD": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "KR4_ACHIEVEMENT_WINTER_QUEEN": {
+    "earned": false,
+    "earned_time": 0
+  }
+}

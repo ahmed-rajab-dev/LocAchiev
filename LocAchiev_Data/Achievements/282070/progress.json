@@ -1,0 +1,238 @@
+{
+  "ACHIEVE_COMFORT_LEVEL": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "AVOID_THE_WORST": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BEDS_FOR_ALL_DWELLERS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BETTER_DAYS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BOND_FOR_LIFE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CRAFT_ALCOHOL_WITH_MOONSHINE_STILL": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CURE_DWELLER_BROKEN_STATUS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CURE_ILL_DWELLER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DLC_WAR_CHILD_GRAFFITI_COMPLETED": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DLC_WAR_CHILD_UNLOCKED": {
+    "earned": true,
+    "earned_time": 1786495332
+  },
+  "DOUBLE_GUARD_AT_NIGHT": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ESCAPE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EVERYBODY_GOT_TO_LEARN": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GET_ALL_SHELTER_ITEMS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "LASTDLC_COMPLETED_IN_A_RUSH": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "LASTDLC_LIFES_WORK_COMPLETED": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "LASTDLC_TOGETHER_WE_STAND": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "LASTDLC_WITNESS_SURVIVED": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "NEW_LIFE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "NO_MORE_TEARS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "OUR_FUTURE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "OUR_OWN_PLAYGROUND": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SAVE_WOUNDED_DWELLER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STIMULANTS_FOR_ALL_DWELLERS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_ALL_WS3_ENDINGS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_A_LIAR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_BACK_HOME": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_BURNED_A_LOT": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_CAR_MECHANIC_TRICKED": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_COLONEL_QUEST_DONE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_COMPASSION": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_EVERYTHING_REINFORCED": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_EVERYTHING_SECURED": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_HEIR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_HOME_SHELLED_HOME": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_MALIK_ON_DUTY": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_NO_HERITAGE_BURNED": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_ORPHANAGE_QUEST_DONE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_PASER_QUEST_DONE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_PITA_IN_MUSEUM": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_REMORSE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_ROLL_UP_MASTER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_THE_DOCTOR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_THE_TRUTH": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_THRUTHFUL": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_TITO_QUEST_DONE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORIES_TRUCK_FIXED": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "STORYITEM_FROM_5_LOCATIONS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SURVIVED_7_DAYS_NO_CASUALITIES": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SURVIVED_THE_WAR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SURVIVED_WINTER_DAY": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SURVIVE_BANDITS_ATTACK_ALL_INIT_DWELLERS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SURVIVE_FIGHT_WITH_ARMED_ENEMY": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SURVIVE_WAR_ALL_INIT_DWELLERS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SURVIVE_WINTER_ALL_INIT_DWELLER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "THE_SCHOOL_OF_LIFE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "USE_RADIO_3_TIMES": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "VISIT_ALL_LOCATIONS_FROM_TIMELINE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "WARM_MEAL_FOR_ALL_DWELLERS": {
+    "earned": false,
+    "earned_time": 0
+  }
+}

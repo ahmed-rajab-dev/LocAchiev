@@ -1,0 +1,718 @@
+{
+  "chal_advanced_technology": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_agriculture": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_apprentice": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_apprentice_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_arms_dealer": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_arms_dealer_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_artificer": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_artificer_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_baby": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_baby_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_baited": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_barbecue": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_beast_master": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_blind_greed": {
+    "earned": true,
+    "earned_time": 1792249465
+  },
+  "chal_blood_drinker": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_bourgeoisie": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_brawler": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_brawler_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_buccaneer": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_buccaneer_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_builder": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_builder_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_bull": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_bull_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_captain": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_captain_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_cautious": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_chef": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_chef_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_chunky": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_chunky_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_crazy": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_crazy_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_creature": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_creature_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_cryptid": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_cryptid_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_curious": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_curious_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_cyborg": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_cyborg_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_demon": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_demon_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_difficulty_0": {
+    "earned": true,
+    "earned_time": 1792249439
+  },
+  "chal_difficulty_1": {
+    "earned": true,
+    "earned_time": 1792249439
+  },
+  "chal_difficulty_2": {
+    "earned": true,
+    "earned_time": 1792249439
+  },
+  "chal_difficulty_3": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_difficulty_4": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_difficulty_5": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_difficulty_6": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_diver": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_diver_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_doctor": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_doctor_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_druid": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_druid_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_dwarf": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_dwarf_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_dying": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_engineer": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_engineer_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_entrepreneur": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_entrepreneur_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_experimentation": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_explorer": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_explorer_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_farmer": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_farmer_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_fast": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_fast_learner": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_fireworks": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_fisherman": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_fisherman_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_forest": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_gangster": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_gangster_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_gatherer_1": {
+    "earned": true,
+    "earned_time": 1792249439
+  },
+  "chal_gatherer_2": {
+    "earned": true,
+    "earned_time": 1792249439
+  },
+  "chal_gatherer_3": {
+    "earned": true,
+    "earned_time": 1792249439
+  },
+  "chal_gatherer_4": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_gatherer_5": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_generalist": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_generalist_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_ghost": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_ghost_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_giant_slayer": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_gladiator": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_gladiator_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_glutton": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_glutton_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_golem": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_golem_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_hallucination": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_herbalist": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_hiker": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_hiker_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_hoarder": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_hungry": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_hunter": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_hunter_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_jack": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_jack_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_king": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_king_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_knight": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_knight_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_lich": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_lich_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_loud": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_loud_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_lucky": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_lucky_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_lumberjack": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_mage": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_mage_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_magic_and_machinery": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_masochist": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_masochist_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_medicine": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_multitasker": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_multitasker_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_mutant": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_mutant_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_ogre": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_ogre_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_old": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_old_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_one_arm": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_one_arm_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_overkill": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_pacifist": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_pacifist_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_perfect_vision": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_ranger": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_ranger_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_reckless": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_recycling": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_renegade": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_renegade_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_robust": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_romantic": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_romantic_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_rookie": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_sailor": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_sailor_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_saver": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_saver_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_scavenger": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_sick": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_sick_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_slow": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_smelly_feet": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_soldier": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_soldier_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_speedy": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_speedy_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_streamer": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_streamer_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_student": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_survivor_1": {
+    "earned": true,
+    "earned_time": 1792249439
+  },
+  "chal_survivor_2": {
+    "earned": true,
+    "earned_time": 1792249439
+  },
+  "chal_survivor_3": {
+    "earned": true,
+    "earned_time": 1792249439
+  },
+  "chal_survivor_4": {
+    "earned": true,
+    "earned_time": 1792249439
+  },
+  "chal_survivor_5": {
+    "earned": true,
+    "earned_time": 1792249439
+  },
+  "chal_technomage": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_technomage_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_turrets": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_uncorrupted": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_unlucky": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_unstoppable_force": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_vagabond": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_vagabond_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_vampire": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_vampire_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_well_rounded": {
+    "earned": true,
+    "earned_time": 1792249440
+  },
+  "chal_well_rounded_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_wildling": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_wildling_abyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "chal_wounded": {
+    "earned": false,
+    "earned_time": 0
+  }
+}

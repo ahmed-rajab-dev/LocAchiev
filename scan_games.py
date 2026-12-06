@@ -8,6 +8,8 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
+from game_path_utils import is_excluded_dir, resolve_execution_root
+
 # Resolve working base directory (works for both .py script and frozen .exe)
 if getattr(sys, "frozen", False):
     BASE_DIR = Path(sys.executable).parent.resolve()
@@ -138,12 +140,18 @@ def scan_games_directory(games_path_input=None):
             skipped_count += 1
             continue
 
-        # Detect Unity Game Structure (*_Data directory)
+        # Unwrap single-game wrapper folders and detect Unity Engine (*_Data)
+        effective_root = resolve_execution_root(folder_path)
         unity_data_dir = None
         try:
-            for item in folder_path.iterdir():
-                if item.is_dir() and item.name.endswith("_Data"):
-                    unity_data_dir = item
+            for root, dirs, _ in os.walk(effective_root):
+                curr = Path(root)
+                dirs[:] = [d for d in dirs if not is_excluded_dir(curr / d)]
+                for d in dirs:
+                    if d.endswith("_Data"):
+                        unity_data_dir = curr / d
+                        break
+                if unity_data_dir:
                     break
         except Exception:
             pass
@@ -160,13 +168,15 @@ def scan_games_directory(games_path_input=None):
             found_64 = None
             found_86 = None
 
-            for root, dirs, files in os.walk(folder_path):
+            for root, dirs, files in os.walk(effective_root):
+                curr = Path(root)
+                dirs[:] = [d for d in dirs if not is_excluded_dir(curr / d)]
                 for f in files:
                     f_lower = f.lower()
                     if f_lower == "steam_api64.dll" and not found_64:
-                        found_64 = Path(root) / f
+                        found_64 = curr / f
                     elif f_lower == "steam_api.dll" and not found_86:
-                        found_86 = Path(root) / f
+                        found_86 = curr / f
                 if found_64:
                     break
 
@@ -195,15 +205,17 @@ def scan_games_directory(games_path_input=None):
             emu_ini_file = None
 
             try:
-                for root, dirs, files in os.walk(folder_path):
+                for root, dirs, files in os.walk(effective_root):
+                    curr = Path(root)
+                    dirs[:] = [d for d in dirs if not is_excluded_dir(curr / d)]
                     for f in files:
                         f_lower = f.lower()
                         if f_lower == "steam_appid.txt" and not txt_file:
-                            txt_file = Path(root) / f
+                            txt_file = curr / f
                         elif f_lower == "steam_api.ini" and not api_ini_file:
-                            api_ini_file = Path(root) / f
+                            api_ini_file = curr / f
                         elif f_lower == "steam_emu.ini" and not emu_ini_file:
-                            emu_ini_file = Path(root) / f
+                            emu_ini_file = curr / f
                     if txt_file and api_ini_file and emu_ini_file:
                         break
             except Exception:

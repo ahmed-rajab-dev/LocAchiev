@@ -1,0 +1,70 @@
+{
+  "ancient_voyager": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "century_of_focus": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "day_of_devotion": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "decorators_debut": {
+    "earned": true,
+    "earned_time": 1792791851
+  },
+  "first_drink": {
+    "earned": true,
+    "earned_time": 1792807692
+  },
+  "first_pet": {
+    "earned": true,
+    "earned_time": 1792809805
+  },
+  "first_pin_pal": {
+    "earned": true,
+    "earned_time": 1792809786
+  },
+  "first_pomodoro_task": {
+    "earned": true,
+    "earned_time": 1792794630
+  },
+  "first_step_forward": {
+    "earned": true,
+    "earned_time": 1792795033
+  },
+  "five_hour_of_flow": {
+    "earned": true,
+    "earned_time": 1793125413
+  },
+  "hour_of_dedication": {
+    "earned": true,
+    "earned_time": 1792848218
+  },
+  "new_tokyo_traveler": {
+    "earned": true,
+    "earned_time": 1792809522
+  },
+  "note_to_self": {
+    "earned": true,
+    "earned_time": 1792794891
+  },
+  "quick_focus": {
+    "earned": true,
+    "earned_time": 1792793415
+  },
+  "retro_reveler": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "steady_concentration": {
+    "earned": true,
+    "earned_time": 1792808077
+  },
+  "ten_hour_deep": {
+    "earned": true,
+    "earned_time": 1793369760
+  }
+}

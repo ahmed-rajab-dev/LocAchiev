@@ -1,0 +1,974 @@
+{
+  "Banish10Items": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Banish20Items": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Banish40Items": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Banish80Items": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BuyGlassMask": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CastForbiddenBox": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CompleteAdv_AGarlicParadise": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CompleteAdv_ToEndAnIceAge": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CompleteAdv_WorldOfLightAndDark": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "CompleteCollection": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Dark_01SpaceDude": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Dark_03Gazebo": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Dark_05Appunta": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Dark_06Darkasso": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Dark_10Santa": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Dark_12Shemoon": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Dark_13Chula": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Dark_18Challenge": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Dark_21Robert": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Defeat0EnemiesInCoop": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Defeat100KEnemies": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Defeat100kWithSigma": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Defeat3000Buers": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Defeat3000Hydra": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Defeat3000Milk": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Defeat3000Skeletons": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Defeat5000Enemies": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Defeat6000StageKillers": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatBossChapel": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatBossChapel2": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatBossLibrary": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatBossMadForest": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatBossPlant": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatBossTower": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatManyBats": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "DefeatShootingEnemies": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Destroy20Candles": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Earn5000CoinsInASingleRun": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Eat5PotRoast": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveAll": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveAmmoAppalate": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveAxe": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveBattilia": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveBracelet": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveCross": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveFireWand": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveGarlic": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveGatti": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveGlassFandango": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveGuns": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveJavelin": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveKingBible": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveKnife": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveLightning": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveMagiStone": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveMagicWand": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveOfGaea": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveOfGaea_Fix": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolvePentagram": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolvePhas3r": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveRunetracer": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveSantaWater": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveShadow": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveSongOfMana": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveWhip": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EvolveWind": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC01_FindCoffin": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC02_Survive15Eleanor": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC03_GetStreamToLevel6": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC04_GetStrikeToLevel6": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC05_UniteSpells": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC06_Survive15Viktor": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC07_EvolveEskizzibur": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC08_Survive15Keira": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC09_EvolveFlashArrow": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC10_BreakSeal1": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC11_BreakSeal2": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC12_BreakSeal3": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC13_Survive15Luminaire": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC14_EvolvePrismatic": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC15_Survive15Genevieve": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC16_EvolveShadow": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC17_Defeat100kGenevieve": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC18_Defeat6kFairy": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC19_Defeat6kHorror": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC20_DefeatBossLake": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC21_DefeatBossAbyss": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FOSC22_FindMap_Foscari": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindAClover": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindAParmAegis": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindARosary": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindAStoneMask": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindAVacuum": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindAnArmaDio": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindAnOrologion": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindAntidote": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindApoplexy": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindAtlas": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindBraveStory": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindChaosAltemanna": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindChaosLazulia": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindChaosMalachite": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindChaosRosalia": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindChickenClock": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindCoffinStage1": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindCoffinStage2": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindCoffinStage3": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindCoffinStage4": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindCoffinStage5": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindForbiddenScroll": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindGGospel": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindGouda": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindGrimoire": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindKaromasMana": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindMagicBanger": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindManyChickens": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindManyClovers": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindManyGoldenFinger": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindManyOrologions": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindManyRosaries": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindMap_AstralStair": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindMasquerade": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindMilkyWayMap": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindRandomazzo": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindRandomazzoT06": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindRecycle": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindSorceressTears": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindTrisection": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindYellowSign": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FindYellowSignS5": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GalloDivano": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GetFireWandToLevel4": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GetGarlicToLevel7": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GetGlassFandangoToLevel7": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GetHolyBookToLevel4": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GetHolyWaterToLevel4": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GetJavelinToLevel7": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GetLightningRingToLevel4": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GetMagiStoneToLevel7": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GetMagicMissileToLevel7": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GetPeachoneToLevel7": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GetPentagramToLevel7": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GetPhas3rToLevel7": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GetRunetracerToLevel7": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GetTorroneToLevel9": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "GreatestJubilee": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Have6DifferentWeapons": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Have6Evolutions": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "HitManyEnemiesWithTrain": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON01_FindCoffin": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON02_Survive15Miang": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON03_EvolveSilverWind": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON04_Survive15Menya": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON05_EvolveFourSeasons": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON06_Survive15Syuuto": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON07_EvolveSummonNight": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON08_Survive15BabiOnna": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON09_EvolveMirageRobe": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON10_Survive15McCoy": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON11_Defeat100kVanya": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON12_Defeat100kVadjouel": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON13_Defeat6kWater": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON14_FindNightSword": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON15_EvolveNightSword": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON16_DefeatBossRuins": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON17_EvolveBubbles": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "MOON18_FindMap_Moonspell": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ObtainAllRelics": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ObtainDarkasso": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ObtainGraciasMirror": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ObtainSeventhTrumpet": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ObtainTheCrimsonShroud": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ObtainTheInfiniteCorridor": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV10": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV100WithAmbrojoe": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV100WithCavallo": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV100WithMortaccio": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV100WithOsole": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV100WithRamba": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV20InMadForest": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV40InLibrary": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV5": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV60InDairyPlant": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV80InverseForest": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV80InverseLibrary": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV80InverseTower": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV80InverseWarehouse": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV99WithAntonio": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV99WithArca": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV99WithChristine": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV99WithClerici": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV99WithConcetta": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV99WithDommario": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV99WithGennaro": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV99WithGiovanna": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV99WithImelda": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV99WithKroci": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV99WithLama": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV99WithPasqualina": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV99WithPoe": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV99WithPoppea": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV99WithPorta": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "ReachLV99WithPugnala": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Recover1000HP": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "See100Items": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "See50Items": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "See60Items": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "See70Items": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "See80Items": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "See90Items": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive10Minutes": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive10MinutesWithGuns": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive15MinutesInBossRash": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive15MinutesInMolise": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive15MinutesInMoongolow": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive15MinutesWithGatti": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive15MinutesWithGuns": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive15MinutesWithShadow": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive15MinutesWithSong": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive15MinutesWithWind": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive1Minute": {
+    "earned": true,
+    "earned_time": 1791225720
+  },
+  "Survive20Minutes": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive20MinutesInLaborratory": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive20MinutesInSpace54": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive20MinutesWithCross": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive20MinutesWithCurse": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive20minutesInWestwoods": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive30MinutesInBoneZone": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive30MinutesInGreenAcres": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive30MinutesWithAxe": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive31MinutesInDairyPlant": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive31MinutesInForest": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive31MinutesInLibrary": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive31MinutesInTower": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive5MinutesWithDiamond": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Survive5MinutesWithKnife": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "SurviveUntilTheEndOfWhiteout": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "UniteBirds": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Unlock2Hypers": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Unlock3Hypers": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Unlock3Hypers_Correct": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Unlock4Hypers": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "Unlock5Hypers": {
+    "earned": false,
+    "earned_time": 0
+  }
+}

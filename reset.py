@@ -8,6 +8,8 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
+from game_path_utils import resolve_execution_root
+
 # Resolve working base directory (works for both .py script and frozen .exe)
 if getattr(sys, "frozen", False):
     BASE_DIR = Path(sys.executable).parent.resolve()
@@ -19,8 +21,8 @@ console = Console()
 
 def find_game_root_directory(raw_path_str):
     """
-    Finds the root game installation directory from a potentially deep raw_path.
-    e.g., F:\\1.games\\Borderlands 2\\Binaries\\Win32 -> F:\\1.games\\Borderlands 2
+    Finds the root game installation directory from a potentially deep raw_path
+    using the shared dynamic sibling-game resolver.
     """
     if not raw_path_str:
         return None
@@ -29,21 +31,7 @@ def find_game_root_directory(raw_path_str):
     if not path.exists():
         return path
 
-    curr = path
-    while curr.parent != curr:
-        parent_name = curr.parent.name.lower()
-        if parent_name in ["1.games", "games", "steamapps", "common"]:
-            return curr
-        # Check if parent contains *_Data for Unity games
-        try:
-            has_data = any(p.is_dir() and p.name.endswith("_Data") for p in curr.parent.iterdir())
-            if has_data:
-                return curr.parent
-        except Exception:
-            pass
-        curr = curr.parent
-
-    return path
+    return resolve_execution_root(path)
 
 
 def reset_web_testing_environment(games_json_file, hof_dir):
@@ -133,51 +121,30 @@ def revert_game_modifications(games_json_file):
     with open(games_json_file, "r", encoding="utf-8-sig") as f:
         games = json.load(f)
 
-    # 1. Ask about deleting steam_settings
-    console.print()
-    del_settings_input = console.input(
-        "[bold yellow]Do you want to delete 'steam_settings' folder as well from game directories? (y/N) [Default: n]: [/bold yellow]"
-    ).strip().lower()
-    clean_steam_settings = (del_settings_input == "y")
-
-    if clean_steam_settings:
-        console.print(" [bold red][ACTION] 'steam_settings' folders WILL BE DELETED from selected games.[/bold red]")
-    else:
-        console.print(" [dim][ACTION] 'steam_settings' folders will be PRESERVED.[/dim]")
-
-    # 2. Find eligible games (prepared and done as specified)
-    eligible_games = [
+    # 1. Find prepared and done games
+    prepared_games = [
         g for g in games.values()
-        if g.get("raw_path") and g.get("status") in ["prepared", "done"]
+        if g.get("status") in ["prepared", "done"]
     ]
 
-    is_fallback = False
-    if not eligible_games:
-        # Graceful fallback: If no games are currently marked 'prepared' or 'done', show active games with paths
-        eligible_games = [
-            g for g in games.values()
-            if g.get("raw_path")
-        ]
-        is_fallback = True
-        console.print("\n[dim yellow][INFO] No games currently marked as 'prepared' or 'done'. Showing all configured games with paths:[/dim yellow]")
-
-    if not eligible_games:
-        console.print("\n[yellow][INFO] No games with valid paths found in database.[/yellow]")
+    if not prepared_games:
+        console.print("\n[yellow][INFO] No 'prepared' or 'done' games found in database.[/yellow]")
         return False
 
-    # Display game selection table
-    table_title = "Eligible Games to Revert & Clean" if not is_fallback else "Configured Games (Manual Cleanup Mode)"
-    games_table = Table(title=table_title, border_style="cyan")
+    # Display game selection table (matching prepare_games.py style)
+    games_table = Table(title="PREPARED GAMES AVAILABLE FOR REVERT", border_style="cyan")
     games_table.add_column("#", style="bold cyan", width=4)
     games_table.add_column("Game Name", style="white")
+    games_table.add_column("AppID", style="green")
     games_table.add_column("Status", style="yellow")
     games_table.add_column("Root Path", style="dim")
 
-    for idx, g in enumerate(eligible_games, 1):
+    for idx, g in enumerate(prepared_games, 1):
         root_path = find_game_root_directory(g.get("raw_path"))
         games_table.add_row(
             str(idx),
             g.get("name", "Unknown"),
+            str(g.get("appid", "N/A")),
             g.get("status", "unknown").upper(),
             str(root_path) if root_path else "Not found",
         )
@@ -200,31 +167,45 @@ def revert_game_modifications(games_json_file):
     has_all = any(t.lower() == "all" for t in tokens)
 
     if has_all or (has_negatives and not has_positives):
-        selected_set = set(range(len(eligible_games)))
+        selected_set = set(range(len(prepared_games)))
     else:
         selected_set = set()
 
     for token in tokens:
         if token.lower() == "all":
-            selected_set = set(range(len(eligible_games)))
+            selected_set = set(range(len(prepared_games)))
         elif token.isdigit():
             idx = int(token) - 1
-            if 0 <= idx < len(eligible_games):
+            if 0 <= idx < len(prepared_games):
                 selected_set.add(idx)
             else:
-                console.print(f"[yellow][WARN] Invalid selection number: {token}[/yellow]")
+                console.print(f"[yellow][WARN] Out of bounds selection index ignored: {token}[/yellow]")
         elif token.startswith("-") and token[1:].isdigit():
             idx = int(token[1:]) - 1
-            if 0 <= idx < len(eligible_games):
+            if 0 <= idx < len(prepared_games):
                 selected_set.discard(idx)
             else:
-                console.print(f"[yellow][WARN] Invalid exclusion number: {token}[/yellow]")
+                console.print(f"[yellow][WARN] Out of bounds exclusion index ignored: {token}[/yellow]")
 
-    selected_games = [eligible_games[i] for i in range(len(eligible_games)) if i in selected_set]
+    selected_games = [prepared_games[i] for i in range(len(prepared_games)) if i in selected_set]
 
     if not selected_games:
         console.print("[yellow][INFO] No valid games selected. Returning.[/yellow]")
         return False
+
+    console.print(f"[cyan][INFO] User selected {len(selected_games)} game(s) for reversion.[/cyan]")
+
+    # 2. Ask about deleting steam_settings
+    console.print()
+    del_settings_input = console.input(
+        "[bold yellow]Do you want to delete 'steam_settings' folder as well from game directories? (y/N) [Default: n]: [/bold yellow]"
+    ).strip().lower()
+    clean_steam_settings = (del_settings_input == "y")
+
+    if clean_steam_settings:
+        console.print(" [bold red][ACTION] 'steam_settings' folders WILL BE DELETED from selected games.[/bold red]")
+    else:
+        console.print(" [dim][ACTION] 'steam_settings' folders will be PRESERVED.[/dim]")
 
     console.print(f"\n[bold cyan]Starting Reversion for {len(selected_games)} Game(s)...[/bold cyan]")
 
@@ -359,6 +340,39 @@ def revert_game_modifications(games_json_file):
     return True
 
 
+def delete_games_json(games_json_file):
+    """
+    Option 4: Deletes games.json database file only.
+    """
+    console.print(
+        Panel.fit(
+            "[bold cyan][OPTION 4] DELETE GAMES DATABASE (games.json)[/bold cyan]",
+            border_style="cyan",
+        )
+    )
+
+    if not games_json_file.exists():
+        console.print(f"\n [dim][SKIP] 'games.json' does not exist at: {games_json_file}[/dim]")
+        return False
+
+    console.print()
+    confirm = console.input(
+        "[bold red]Are you sure you want to permanently delete 'games.json'? (y/N) [Default: n]: [/bold red]"
+    ).strip().lower()
+
+    if confirm != "y":
+        console.print("\n[yellow][CANCELLED] Deletion of 'games.json' cancelled by user.[/yellow]")
+        return False
+
+    try:
+        games_json_file.unlink()
+        console.print(f"\n [bold green][SUCCESS][/bold green] 'games.json' has been deleted.")
+        return True
+    except Exception as e:
+        console.print(f"\n [bold red][FAILED][/bold red] Could not delete 'games.json': {e}")
+        return False
+
+
 def main_menu():
     console.print(
         Panel.fit(
@@ -383,9 +397,11 @@ def main_menu():
     console.print("      [dim]• Resets game status back to 'active'[/dim]\n")
     console.print("  [bold cyan][3][/bold cyan] [bold white]Complete Factory Reset (Both 1 and 2)[/bold white]")
     console.print("      [dim]• Executes Option 2 (Revert games) then Option 1 (Reset environment)[/dim]\n")
+    console.print("  [bold cyan][4][/bold cyan] [bold white]Delete games.json Only[/bold white]")
+    console.print("      [dim]• Permanently deletes 'games.json' database file only[/dim]\n")
     console.print("  [bold red][0][/bold red] [dim]Cancel / Exit[/dim]\n")
 
-    choice = console.input("[bold yellow]Enter option number [0-3]: [/bold yellow]").strip()
+    choice = console.input("[bold yellow]Enter option number [0-4]: [/bold yellow]").strip()
 
     if choice == "1":
         reset_web_testing_environment(games_json_file, hof_dir)
@@ -395,6 +411,8 @@ def main_menu():
         revert_game_modifications(games_json_file)
         console.print("\n" + "=" * 60 + "\n")
         reset_web_testing_environment(games_json_file, hof_dir)
+    elif choice == "4":
+        delete_games_json(games_json_file)
     elif choice == "0" or not choice:
         console.print("\n[yellow]Operation cancelled by user.[/yellow]")
     else:

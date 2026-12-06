@@ -1,0 +1,486 @@
+{
+  "BIOME_REACHED_ANCIENTTEMPLE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_ASTROLAB": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_BANK": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_BEHOLDERPIT": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_BRIDGE": {
+    "earned": true,
+    "earned_time": 1786013679
+  },
+  "BIOME_REACHED_CASTLE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_CAVERN": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_CEMETERY": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_CLIFF": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_CLOCKTOWER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_COURTYARD": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_CRYPT": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_DEATH": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_DISTILLERY": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_DOOKU": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_GARDENER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_GIANT": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_GREENHOUSE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_LIGHTHOUSE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_OBSERVATORY": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_OSSUARY": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_PCASTLE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_PGARDEN": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_PRISONCORRUPT": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_PRISONDEPTH": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_PRISONROOF": {
+    "earned": true,
+    "earned_time": 1786012947
+  },
+  "BIOME_REACHED_QUEENARENA": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_SEWERS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_SEWERSDEPTH": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_SHIPWRECK": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_STILTVILLAGE": {
+    "earned": true,
+    "earned_time": 1786013924
+  },
+  "BIOME_REACHED_SWAMP": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_SWAMPHEART": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_THRONE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_TOPCLOCKTOWER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "BIOME_REACHED_TUMULUS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EQUIP_ENDGAME_CURSEDSWORD": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EQUIP_ENDGAME_YOLO": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EQUIP_UNLOCK_10_ACTIVES": {
+    "earned": true,
+    "earned_time": 1786012295
+  },
+  "EQUIP_UNLOCK_10_WEAPONS": {
+    "earned": true,
+    "earned_time": 1786012295
+  },
+  "EXPLO_FIRST_RIFTCHALLENGE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EXPLO_FIRST_SECRETZONE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EXPLO_FIRST_TIMEDDOOR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EXPLO_GETBOSSRUNE_FIFTH": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EXPLO_GETBOSSRUNE_FIRST": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EXPLO_GETBOSSRUNE_FOURTH": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EXPLO_GETBOSSRUNE_SECOND": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EXPLO_GETBOSSRUNE_THIRD": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EXPLO_GETRUNE_BREAKGROUND": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "EXPLO_GETRUNE_SCORING": {
+    "earned": true,
+    "earned_time": 1786012295
+  },
+  "EXPLO_GETRUNE_TELEPORT": {
+    "earned": true,
+    "earned_time": 1786012295
+  },
+  "EXPLO_GETRUNE_VINE": {
+    "earned": true,
+    "earned_time": 1786012295
+  },
+  "EXPLO_GETRUNE_WALLGRAB": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_AXE_KILL_WWOLF": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_BIBLE_MULTI_HIT": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_CAT_KILL_DEATH": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_COMBO_SICKLES": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_COMPLETE_1_DAILYRUN": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_COSTUME_REQUIRED": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_DEATH_LOST_100_CELLS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_DEBT": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_DIVE_SPIKES": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_ENDGAME_BOSSRUNE_1": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_ENDGAME_BOSSRUNE_2": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_ENDGAME_BOSSRUNE_3": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_ENDGAME_BOSSRUNE_4": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_ENDGAME_NOKILL_MUSHROOM_BOI": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_ENDGAME_STARTWEAPON": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_EXPLODE_MUSHROOM_BOI": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_FINISHLEVEL_NOLAUNCHER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_FLYINGSWORD_JEALOUSY": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_HANDHOOK_SPIKES": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_KILLWITH_BARREL": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_KILLWITH_ELEVATOR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_KILLYOURSELF_ELEVATOR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_KILLYOURSELF_NOPE": {
+    "earned": true,
+    "earned_time": 1786013546
+  },
+  "FEAT_KILL_PIRATE_CANNON": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_LIGHTNING_WATER_KILL": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_NECROMANT_REVIVE_3_MOBS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_PENDULO_TRAP_KILL": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_PRISON_NOBREAK_DOOR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_SACRIFICE_MUSHROOM_BOI": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_SERVANT_COSTUME": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_SHARK_WATER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_STAPHY_EVOLVE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_STAPHY_KILL_STAPHY": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_SURVIVE_CURSE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_TWO_PETS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_VKILLER_KILL_DOOKU": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FEAT_WRECKINGBALL_STRIKE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_100_ELITES": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_AMAZONS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_AMAZONS_NODAMAGE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_BEHEMOTH": {
+    "earned": true,
+    "earned_time": 1786013789
+  },
+  "FIGHT_BEAT_BEHEMOTH_NODAMAGE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_BEHOLDER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_BEHOLDER_NODAMAGE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_BERSERK": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_BERSERK_NODAMAGE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_COLLECTOR": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_COLLECTOR_NODAMAGE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_DEATH": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_DEATH_NODAMAGE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_DOOKU": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_DOOKU_BEAST": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_DOOKU_NODAMAGE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_GARDENER": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_GARDENER_NOBOUNCE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_GARDENER_NODAMAGE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_GIANT": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_GIANT_NODAMAGE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_KINGSHAND": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_KINGSHAND_NODAMAGE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_MAMATICK": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_MAMATICK_NODAMAGE": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_MIMIC": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_QUEEN": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_QUEEN_CARDS": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_QUEEN_COSTUME": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_QUEEN_FALL": {
+    "earned": false,
+    "earned_time": 0
+  },
+  "FIGHT_BEAT_QUEEN_NODAMAGE": {
+    "earned": false,
+    "earned_time": 0
+  }
+}
