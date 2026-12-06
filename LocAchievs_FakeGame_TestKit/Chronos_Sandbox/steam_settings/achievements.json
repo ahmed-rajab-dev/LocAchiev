@@ -1,0 +1,122 @@
+[
+  {
+    "name": "ACH_FIRST_BOOT",
+    "defaultvalue": 0,
+    "displayName": "Hello, Watcher!",
+    "hidden": 0,
+    "description": "Launch Chronos Sandbox for the first time.",
+    "icon": "img/ach_01_first_boot.png",
+    "icongray": "img/ach_01_first_boot_gray.png",
+    "icon_gray": "img/ach_01_first_boot_gray.png"
+  },
+  {
+    "name": "ACH_FIRST_SPARK",
+    "defaultvalue": 0,
+    "displayName": "First Spark",
+    "hidden": 0,
+    "description": "Mine your very first Chronos Shard in the sandbox.",
+    "icon": "img/ach_02_first_spark.png",
+    "icongray": "img/ach_02_first_spark_gray.png",
+    "icon_gray": "img/ach_02_first_spark_gray.png"
+  },
+  {
+    "name": "ACH_SHARD_SEEKER",
+    "defaultvalue": 0,
+    "displayName": "Shard Seeker",
+    "hidden": 0,
+    "description": "Collect 10 Chronos Shards in a single session.",
+    "icon": "img/ach_03_shard_seeker.png",
+    "icongray": "img/ach_03_shard_seeker_gray.png",
+    "icon_gray": "img/ach_03_shard_seeker_gray.png"
+  },
+  {
+    "name": "ACH_BLINK_SPEEDRUN",
+    "defaultvalue": 0,
+    "displayName": "Blink and Miss It",
+    "hidden": 0,
+    "description": "Complete a sandbox sprint trial in under 10 seconds.",
+    "icon": "img/ach_04_blink_speedrun.png",
+    "icongray": "img/ach_04_blink_speedrun_gray.png",
+    "icon_gray": "img/ach_04_blink_speedrun_gray.png"
+  },
+  {
+    "name": "ACH_UNTOUCHABLE",
+    "defaultvalue": 0,
+    "displayName": "Untouchable",
+    "hidden": 0,
+    "description": "Survive a Clockwork Wave without taking a single hit.",
+    "icon": "img/ach_05_untouchable.png",
+    "icongray": "img/ach_05_untouchable_gray.png",
+    "icon_gray": "img/ach_05_untouchable_gray.png"
+  },
+  {
+    "name": "ACH_CARTOGRAPHER",
+    "defaultvalue": 0,
+    "displayName": "Cartographer's Oath",
+    "hidden": 0,
+    "description": "Explore all 4 sectors of the Chronos Vault.",
+    "icon": "img/ach_06_cartographer.png",
+    "icongray": "img/ach_06_cartographer_gray.png",
+    "icon_gray": "img/ach_06_cartographer_gray.png"
+  },
+  {
+    "name": "ACH_TINKERER",
+    "defaultvalue": 0,
+    "displayName": "Master Tinkerer",
+    "hidden": 0,
+    "description": "Craft a Temporal Relic at the workshop bench.",
+    "icon": "img/ach_07_tinkerer.png",
+    "icongray": "img/ach_07_tinkerer_gray.png",
+    "icon_gray": "img/ach_07_tinkerer_gray.png"
+  },
+  {
+    "name": "ACH_BOSS_SLAYER",
+    "defaultvalue": 0,
+    "displayName": "Clockwork Sovereign",
+    "hidden": 0,
+    "description": "Defeat the Clockwork Sovereign — guardian of Cycle Zero.",
+    "icon": "img/ach_08_boss_slayer.png",
+    "icongray": "img/ach_08_boss_slayer_gray.png",
+    "icon_gray": "img/ach_08_boss_slayer_gray.png"
+  },
+  {
+    "name": "ACH_MIDNIGHT_PROTOCOL",
+    "defaultvalue": 0,
+    "displayName": "Midnight Protocol",
+    "hidden": 1,
+    "description": "Enter the secret terminal override command \"chronos\".",
+    "icon": "img/ach_09_midnight_protocol.png",
+    "icongray": "img/ach_09_midnight_protocol_gray.png",
+    "icon_gray": "img/ach_09_midnight_protocol_gray.png"
+  },
+  {
+    "name": "ACH_BEHIND_CURTAIN",
+    "defaultvalue": 0,
+    "displayName": "Behind the Curtain",
+    "hidden": 1,
+    "description": "Inspect the hidden chamber behind Sector 4's mirror.",
+    "icon": "img/ach_10_behind_curtain.png",
+    "icongray": "img/ach_10_behind_curtain_gray.png",
+    "icon_gray": "img/ach_10_behind_curtain_gray.png"
+  },
+  {
+    "name": "ACH_UNICODE_CAFE",
+    "defaultvalue": 0,
+    "displayName": "Café \"Naïve\" & Co.",
+    "hidden": 1,
+    "description": "Discover the hidden café — featuring \"quotes\", 'apostrophes', & 100% pure Unicode.",
+    "icon": "img/ach_11_unicode_cafe.png",
+    "icongray": "img/ach_11_unicode_cafe_gray.png",
+    "icon_gray": "img/ach_11_unicode_cafe_gray.png"
+  },
+  {
+    "name": "ACH_PLATINUM",
+    "defaultvalue": 0,
+    "displayName": "Chronos Master",
+    "hidden": 0,
+    "description": "Unlock every other achievement in Chronos Sandbox.",
+    "icon": "img/ach_12_platinum.png",
+    "icongray": "img/ach_12_platinum_gray.png",
+    "icon_gray": "img/ach_12_platinum_gray.png"
+  }
+]

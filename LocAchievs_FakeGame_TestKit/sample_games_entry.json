@@ -1,0 +1,21 @@
+{
+  "9990001": {
+    "name": "Chronos Sandbox",
+    "folder_name": "Chronos_Sandbox",
+    "appid": 9990001,
+    "status": "prepared",
+    "raw_path": "C:\\Path\\To\\LocAchievs_FakeGame_TestKit\\Chronos_Sandbox",
+    "steam_api": "64",
+    "is_unity": false,
+    "html_file": "Chronos_Sandbox.html",
+    "header_image": null,
+    "total_achievements": 12,
+    "genres": [
+      "Indie",
+      "Simulation",
+      "Sandbox"
+    ],
+    "release_date": "7 Dec, 2026",
+    "cover_local": "gbe_settings_generator/_OUTPUT_DONE/Chronos Sandbox/cover/cover.jpg"
+  }
+}

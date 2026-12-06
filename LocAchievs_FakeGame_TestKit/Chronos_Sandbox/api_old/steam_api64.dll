@@ -1,0 +1,5 @@
+# Dummy placeholder file for LocAchievs watcher & scanner testing ONLY.
+# This is NOT an executable DLL or real Steamworks / Goldberg binary.
+# Role: original pre-emulator backup — restored if reset.py reverts this game.
+LOCACHIEVS_TEST_PLACEHOLDER=ORIGINAL_64
+APPID=9990001

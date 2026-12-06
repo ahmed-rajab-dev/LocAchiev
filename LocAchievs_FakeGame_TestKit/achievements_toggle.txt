@@ -1,0 +1,30 @@
+# Chronos Sandbox (AppID: 9990001) — Editable Achievement Checklist
+# ---------------------------------------------------------------------------
+# How to use:
+#   1. Change [ ] to [x] to UNLOCK an achievement, or [x] to [ ] to LOCK it.
+#   2. Save this file.
+#   3. Run:  python ach_modifier.py apply-txt
+#      (Or leave  Watch_Txt_File.bat / `python ach_modifier.py watch-txt`  running
+#       so every Ctrl+S instantly updates %APPDATA%\GSE Saves\9990001\achievements.json!)
+#
+# Optional edge-case tags at end of any [x] line:
+#   @now                  -> refresh earned_time to current Unix timestamp
+#   @1796637600           -> set an explicit Unix timestamp
+#   [time-only]           -> writes earned=false, earned_time=<ts>  (tests earned_time > 0 rule)
+#   [earned-only]         -> writes earned=true,  earned_time=0     (tests earned == true rule)
+#
+# Raw numeric value written directly to playtime.txt (seconds or minutes per your parser):
+PLAYTIME = 57
+
+[x] ACH_FIRST_BOOT         | Hello, Watcher!                  @1796596519  # 2026-12-07 00:35:19
+[x] ACH_FIRST_SPARK        | First Spark                      @1796596819  # 2026-12-07 00:40:19
+[x] ACH_SHARD_SEEKER       | Shard Seeker                     @1796597410  # 2026-12-07 00:50:10
+[ ] ACH_BLINK_SPEEDRUN     | Blink and Miss It
+[ ] ACH_UNTOUCHABLE        | Untouchable
+[ ] ACH_CARTOGRAPHER       | Cartographer's Oath
+[ ] ACH_TINKERER           | Master Tinkerer
+[ ] ACH_BOSS_SLAYER        | Clockwork Sovereign
+[ ] ACH_MIDNIGHT_PROTOCOL  | [HIDDEN] Midnight Protocol
+[ ] ACH_BEHIND_CURTAIN     | [HIDDEN] Behind the Curtain
+[ ] ACH_UNICODE_CAFE       | [HIDDEN] Café "Naïve" & Co.
+[ ] ACH_PLATINUM           | Chronos Master

@@ -1,0 +1,5 @@
+# Dummy placeholder file for LocAchievs watcher & scanner testing ONLY.
+# This is NOT an executable DLL or real Steamworks / Goldberg binary.
+# Role: deployed (emulated) copy — matches api_new/steam_api64.dll.
+LOCACHIEVS_TEST_PLACEHOLDER=EMULATED_64
+APPID=9990001
