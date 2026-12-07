@@ -339,6 +339,27 @@ def build_achievements(incremental=False, console_override=None):
         if g.get("status") in ("prepared", "done") and g.get("appid")
     ]
 
+    # Stored achievement data is sufficient to build a page; the game does not
+    # need to remain installed or be marked prepared/done in games.json.
+    eligible_app_ids = {str(g.get("appid")) for g in eligible_games}
+    if local_store_root.is_dir():
+        for store_dir in sorted(local_store_root.iterdir()):
+            if not store_dir.is_dir() or store_dir.name in eligible_app_ids:
+                continue
+            progress_data, schema_data, _, metadata = load_game_from_store(local_store_root, store_dir.name)
+            if not isinstance(progress_data, dict) or not progress_data:
+                continue
+            if not isinstance(schema_data, list) or not schema_data:
+                continue
+            metadata = metadata if isinstance(metadata, dict) else {}
+            eligible_games.append({
+                "appid": store_dir.name,
+                "name": metadata.get("name") or f"Game {store_dir.name}",
+                "html_file": metadata.get("html_file", ""),
+                "status": "stored",
+            })
+            eligible_app_ids.add(store_dir.name)
+
     console.print(
         f" [bold green][OK][/bold green] Found [bold yellow]{len(eligible_games)}[/bold yellow] eligible game(s)."
     )
