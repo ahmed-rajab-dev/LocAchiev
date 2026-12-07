@@ -129,13 +129,6 @@ def get_or_create_game_done_folder(output_done_dir, game):
             if d.name.lower() == name.lower() or d.name.lower() == safe_name.lower():
                 return d
 
-        # 2. Substring match
-        for d in existing_folders:
-            d_lower = d.name.lower()
-            n_lower = name.lower()
-            if d_lower in n_lower or n_lower in d_lower:
-                return d
-
     # 3. Create new target folder if none exists
     target = output_done_dir / safe_name
     target.mkdir(parents=True, exist_ok=True)
@@ -342,22 +335,30 @@ def build_achievements(incremental=False, console_override=None):
     # Stored achievement data is sufficient to build a page; the game does not
     # need to remain installed or be marked prepared/done in games.json.
     eligible_app_ids = {str(g.get("appid")) for g in eligible_games}
+    games_by_app_id = {
+        str(g.get("appid")): g for g in games.values() if g.get("appid")
+    }
     if local_store_root.is_dir():
         for store_dir in sorted(local_store_root.iterdir()):
             if not store_dir.is_dir() or store_dir.name in eligible_app_ids:
                 continue
-            progress_data, schema_data, _, metadata = load_game_from_store(local_store_root, store_dir.name)
+            progress_data, _, _, metadata = load_game_from_store(local_store_root, store_dir.name)
             if not isinstance(progress_data, dict) or not progress_data:
-                continue
-            if not isinstance(schema_data, list) or not schema_data:
+                console.print(
+                    f"  [dim yellow][STORE-SKIP][/dim yellow] AppID {store_dir.name}: missing or empty progress.json."
+                )
                 continue
             metadata = metadata if isinstance(metadata, dict) else {}
-            eligible_games.append({
+            # Reuse database details (including raw_path for schema fallback) when
+            # available, but don't require an installed/prepared game to build it.
+            stored_game = dict(games_by_app_id.get(store_dir.name, {}))
+            stored_game.update({
                 "appid": store_dir.name,
-                "name": metadata.get("name") or f"Game {store_dir.name}",
-                "html_file": metadata.get("html_file", ""),
+                "name": metadata.get("name") or stored_game.get("name") or f"Game {store_dir.name}",
+                "html_file": metadata.get("html_file") or stored_game.get("html_file", ""),
                 "status": "stored",
             })
+            eligible_games.append(stored_game)
             eligible_app_ids.add(store_dir.name)
 
     console.print(
@@ -540,7 +541,7 @@ def build_achievements(incremental=False, console_override=None):
     already_cached = 0
 
     for game in games.values():
-        if game.get("status") == "done" and game.get("header_image"):
+        if game.get("status") == "done":
             cover_path, was_downloaded = ensure_game_cover_in_output_done(output_done_dir, game)
             if cover_path:
                 game["cover_local"] = cover_path
@@ -548,6 +549,9 @@ def build_achievements(incremental=False, console_override=None):
                     downloaded_covers += 1
                 else:
                     already_cached += 1
+            else:
+                # Don't retain a stale path that may point at another game's cover.
+                game.pop("cover_local", None)
 
     if downloaded_covers > 0:
         console.print(f" [bold green][OK][/bold green] Downloaded {downloaded_covers} new cover(s) to '_OUTPUT_DONE/<game>/cover/'.")
