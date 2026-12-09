@@ -175,6 +175,45 @@ The standalone HTML5/CSS3/JS template for individual game achievement pages.
 
 ---
 
+### 7. `desktop_app/` (PySide6 Desktop Application)
+A native desktop front end for the same achievement store, so the library can be
+browsed and inspected without a browser. It reads `games.json` and
+`LocAchiev_Data/Achievements/<AppID>/` directly and never modifies achievement
+data.
+
+- **Pages**: Overview (totals, completion donut, recent progress), Library
+  (searchable game cards with status filters and six sort orders), Game Detail
+  (filterable achievement list with icons and unlock dates), Statistics
+  (completion chart plus library table), and Settings (theme picker, layout
+  direction, live design-token table).
+- **Four selectable themes**, applied instantly across every widget:
+  Arctic (base theme from the unified dark Arctic UI guide), Zaytoun, Sahara,
+  and Nocturne (from the three-directions UI lab).
+- **Layout direction toggle** mirrors the whole interface between LTR and RTL.
+- **Persistent preferences** (theme, direction, last page) live in
+  `LocAchiev_Data/ui_settings.json`.
+
+| Theme | Mood | Background | Accent | Corner radius |
+| :--- | :--- | :--- | :--- | :--- |
+| Arctic (default) | Editorial, matte, high contrast | `#131921` | `#D48E6A` | 3 px |
+| Zaytoun | Geometric, technical, sharp | `#0E1410` | `#C8E06A` | 0 px |
+| Sahara | Editorial, warm, daylight | `#EDE4D2` | `#1F4E9C` | 10 px |
+| Nocturne | Night, glowing, soft | `#100D15` | `#FFAA7A` | 12 px |
+
+Themes can be switched from the header segmented control, from the cards on the
+Settings page, or with `Ctrl+T`. Open the app with:
+
+```powershell
+pip install -r requirements.txt
+python main.py
+```
+
+`run_desktop.bat` (Windows) and `run_desktop.sh` (Linux/macOS) are thin wrappers
+around the same entry point. See `desktop_app/README.md` for the full token
+model and keyboard shortcuts.
+
+---
+
 ## Selection Syntax (Negative / Inverted Filtering)
 
 Both `prepare_games.py` and `reset.py` feature a smart CLI selection parser:
@@ -198,6 +237,10 @@ Both `prepare_games.py` and `reset.py` feature a smart CLI selection parser:
 - Required packages:
   ```powershell
   pip install rich requests pillow
+  ```
+- Optional desktop interface (PySide6):
+  ```powershell
+  pip install -r requirements.txt
   ```
 
 ### Standard Workflow
@@ -239,6 +282,18 @@ LocAchievs/
 ├── achievement_store.py           # Persistent dual-path achievement store & sync engine
 ├── reset.py                       # Safe uninstaller & rollback tool
 ├── template.html                  # Achievement page template (Base64 injection)
+├── main.py                        # Launcher for the PySide6 desktop application
+├── requirements.txt               # Desktop dependencies (PySide6, rich)
+├── run_desktop.bat                # Windows launcher for the desktop application
+├── run_desktop.sh                 # Linux/macOS launcher for the desktop application
+├── desktop_app/                   # PySide6 desktop interface (4 themes, LTR/RTL)
+│   ├── themes.py                  # Theme tokens, QSS/palette builders, settings I/O
+│   ├── data.py                    # games.json & achievement-store readers
+│   ├── widgets.py                 # Themed cards, badges, charts, toasts, combo box
+│   ├── main_window.py             # Header, navigation rail and all pages
+│   ├── app.py                     # Application bootstrap
+│   └── render_previews.py         # Offscreen screenshot generator
+├── tests/                         # Offline test suites (QA, desktop themes/data/UI)
 ├── index.html                     # Generated local web dashboard (Sketch UI)
 ├── LocAchiev_Data/                # Persistent local achievement store (survives reset/uninstall)
 │   └── Achievements/              # Per-AppID progress.json, schema.json, metadata.json, icons/
