@@ -1,0 +1,14 @@
+# LocAchievs development dependencies
+#
+# Install after the runtime requirements:
+#     pip install -r requirements.txt -r requirements-dev.txt
+
+-r requirements.txt
+
+# Test runner. The desktop suites in tests/ also run standalone via
+# `python tests/test_desktop_*.py`; pytest is only needed for collection.
+pytest>=8.0
+
+# Offscreen Qt rendering for CI environments without a display server is
+# handled by Qt itself: set QT_QPA_PLATFORM=offscreen before running the
+# desktop UI tests. No extra package is required.
