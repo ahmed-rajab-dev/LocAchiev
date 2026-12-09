@@ -24,3 +24,7 @@
 /LocAchiev_Data/watch.pid
 /LocAchiev_Data/watch_status.json
 /LocAchiev_Data/logs/
+# desktop app runtime settings
+/LocAchiev_Data/ui_settings.json
+__pycache__/
+/desktop_app/screenshots/
