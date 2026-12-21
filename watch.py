@@ -327,8 +327,9 @@ def main():
         if args.once:
             if PAUSE_FILE.exists():
                 logger.log("Cycle skipped because .pause is present.")
-                write_status({"running": False, "pid": None, "last_outcome": "paused"})
-            elif not run_cycle(logger, incremental=not args.force):
+                write_status({"running": False, "pid": None, "paused": True, "last_outcome": "paused"})
+                return exit_code
+            if not run_cycle(logger, incremental=not args.force):
                 exit_code = 1
             write_status({"running": False, "pid": None, "paused": False})
             return exit_code

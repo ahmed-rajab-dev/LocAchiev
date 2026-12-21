@@ -1,6 +1,5 @@
 import json
 import os
-import re
 import shutil
 import sys
 from pathlib import Path
@@ -366,7 +365,7 @@ def delete_games_json(games_json_file):
 
     try:
         games_json_file.unlink()
-        console.print(f"\n [bold green][SUCCESS][/bold green] 'games.json' has been deleted.")
+        console.print("\n [bold green][SUCCESS][/bold green] 'games.json' has been deleted.")
         return True
     except Exception as e:
         console.print(f"\n [bold red][FAILED][/bold red] Could not delete 'games.json': {e}")

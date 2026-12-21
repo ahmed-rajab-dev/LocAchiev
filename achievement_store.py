@@ -182,7 +182,13 @@ def save_game_achievements(
     incoming_schema = schema_override if isinstance(schema_override, list) else _read_json_safe(raw_schema_path, [])
     schema_changed = False
     if isinstance(incoming_schema, list) and len(incoming_schema) > 0:
-        if not isinstance(existing_schema, list) or len(incoming_schema) > len(existing_schema):
+        # Also write when the store has no schema yet: a missing schema.json is what
+        # makes build.py fall back to a raw_path that only exists on the owner's machine.
+        if (
+            not isinstance(existing_schema, list)
+            or len(existing_schema) == 0
+            or len(incoming_schema) > len(existing_schema)
+        ):
             _write_json_safe(schema_file, incoming_schema)
             existing_schema = incoming_schema
             schema_changed = True
@@ -195,7 +201,8 @@ def save_game_achievements(
     if playtime_path and playtime_path.exists():
         inc_pt = _read_playtime(playtime_path)
         cur_pt = _read_playtime(stored_playtime)
-        if not stored_playtime.exists() or inc_pt > cur_pt:
+        # A corrupt source playtime reads as -1.0; never persist that as a real value.
+        if inc_pt >= 0 and (not stored_playtime.exists() or inc_pt > cur_pt):
             game_dir.mkdir(parents=True, exist_ok=True)
             shutil.copy2(playtime_path, stored_playtime)
             playtime_changed = True

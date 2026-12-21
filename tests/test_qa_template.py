@@ -1,12 +1,11 @@
 import os
 import re
 import sys
-import json
 import subprocess
 from pathlib import Path
 
 BASE_DIR = Path(__file__).parent.parent.resolve()
-TEMPLATE_NEW = BASE_DIR / "template_new.html"
+TEMPLATE = BASE_DIR / "template.html"
 LIMBO_FILE = BASE_DIR / "Hall of Fame" / "LIMBO.html"
 BROTATO_FILE = BASE_DIR / "Hall of Fame" / "Brotato.html"
 
@@ -19,10 +18,10 @@ def log(msg, status="INFO"):
     print(f"[{status}] {msg}")
 
 def test_template_exists():
-    if not TEMPLATE_NEW.exists():
-        log(f"template_new.html not found at {TEMPLATE_NEW}", "FAIL")
+    if not TEMPLATE.exists():
+        log(f"template.html not found at {TEMPLATE}", "FAIL")
         return False
-    log(f"Found {TEMPLATE_NEW} ({TEMPLATE_NEW.stat().st_size} bytes)", "OK")
+    log(f"Found {TEMPLATE} ({TEMPLATE.stat().st_size} bytes)", "OK")
     return True
 
 def test_placeholders(html_text):
@@ -42,19 +41,19 @@ def test_placeholders(html_text):
             log(f"Placeholder verified: '{ph}'", "OK")
     return errors
 
-def test_for_ai_compliance(html_text):
+def test_language_compliance(html_text):
     errors = []
     arabic_matches = ARABIC_REGEX.findall(html_text)
     if arabic_matches:
         errors.append(f"Found {len(arabic_matches)} Arabic characters in template!")
     else:
-        log("No Arabic characters found (for-ai.md compliance)", "OK")
+        log("No Arabic characters found (template compliance)", "OK")
 
     emoji_matches = EMOJI_REGEX.findall(html_text)
     if emoji_matches:
         errors.append(f"Found {len(emoji_matches)} emojis in template: {emoji_matches[:10]}")
     else:
-        log("No emojis found (for-ai.md compliance)", "OK")
+        log("No emojis found (template compliance)", "OK")
 
     return errors
 
@@ -113,7 +112,7 @@ def test_js_syntax(html_text):
 def test_browser_render(file_path):
     if not os.path.exists(EDGE_PATH):
         log("Edge executable not found, skipping headless browser test", "WARN")
-        return []
+        return [], ""
     
     file_url = file_path.resolve().as_uri()
     cmd = [EDGE_PATH, "--headless=new", "--dump-dom", file_url]
@@ -137,7 +136,7 @@ def run_all_tests():
     if not test_template_exists():
         return False
 
-    with open(TEMPLATE_NEW, "r", encoding="utf-8") as f:
+    with open(TEMPLATE, "r", encoding="utf-8") as f:
         template_text = f.read()
 
     all_errors = []
@@ -146,8 +145,8 @@ def run_all_tests():
     ph_errors = test_placeholders(template_text)
     all_errors.extend(ph_errors)
 
-    log("Verifying for-ai.md compliance (English only, No emojis)...")
-    comp_errors = test_for_ai_compliance(template_text)
+    log("Verifying template language compliance (English only, no emojis)...")
+    comp_errors = test_language_compliance(template_text)
     all_errors.extend(comp_errors)
 
     log("Testing generation with LIMBO.html...")

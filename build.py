@@ -26,6 +26,8 @@ else:
 console = Console()
 
 WATCH_STATE_FILENAME = "build_state.json"
+# How far find_game_steam_settings() may walk up from a game's raw_path before giving up.
+MAX_STEAM_SETTINGS_WALK_UP = 8
 
 
 def _file_signature(path):
@@ -67,6 +69,52 @@ def _directory_signature(path):
     except OSError:
         return None
     return [file_count, total_size, newest_mtime]
+
+
+def _json_for_script(value):
+    """
+    Serialises a value for inline embedding inside a <script> element.
+
+    json.dumps does not escape "/", so a Steam description containing "</script>"
+    would close the block early and break the page. Escaping "</" keeps the payload
+    inside the element while staying valid JSON.
+    """
+    return json.dumps(value, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+
+
+def _load_store_metadata(local_store_root):
+    """
+    Maps html_file (lowercase) to the store's own metadata.json record.
+
+    Used for Hall of Fame pages that have no games.json entry, so the card can still
+    show the real title, AppID and achievement total instead of a mangled filename.
+    """
+    meta_by_html = {}
+    try:
+        store_dirs = [d for d in Path(local_store_root).iterdir() if d.is_dir()]
+    except OSError:
+        return meta_by_html
+
+    for store_dir in sorted(store_dirs, key=lambda d: d.name):
+        try:
+            with open(store_dir / "metadata.json", "r", encoding="utf-8-sig") as f:
+                meta = json.load(f)
+        except Exception:
+            continue
+        if not isinstance(meta, dict):
+            continue
+        html_file = str(meta.get("html_file") or "").strip().lower()
+        if not html_file:
+            continue
+        meta_by_html.setdefault(
+            html_file,
+            {
+                "name": meta.get("name") or "",
+                "appid": meta.get("appid") or store_dir.name,
+                "total_achievements": meta.get("total_count", 0),
+            },
+        )
+    return meta_by_html
 
 
 def _load_build_state(state_file):
@@ -111,33 +159,62 @@ def download_cover_image(image_url, dest_file):
         return False
 
 
+def find_game_done_folder(output_done_dir, game):
+    """
+    Read-only lookup of the _OUTPUT_DONE/<game> folder that belongs to a game record.
+
+    Returns None when there is no confident match, and never creates a folder, so a
+    page without a game record can no longer be pointed at an unrelated game's cover.
+    """
+    if not output_done_dir or not output_done_dir.exists():
+        return None
+
+    name = (game.get("name") or "").strip()
+    folder_name = (game.get("folder_name") or "").strip()
+    if not name and not folder_name:
+        return None
+
+    safe_name = re.sub(r'[^a-zA-Z0-9]', '_', name)
+    # Sorted so the match does not depend on filesystem iteration order.
+    existing_folders = sorted(
+        (d for d in output_done_dir.iterdir() if d.is_dir()),
+        key=lambda d: d.name.lower(),
+    )
+
+    # 1. Exact match with folder_name or name
+    for d in existing_folders:
+        d_lower = d.name.lower()
+        if folder_name and d_lower == folder_name.lower():
+            return d
+        if name and (d_lower == name.lower() or d_lower == safe_name.lower()):
+            return d
+
+    # 2. Substring match, only for names long enough to mean something
+    n_lower = name.lower()
+    if len(n_lower) < 3:
+        return None
+    for d in existing_folders:
+        d_lower = d.name.lower()
+        if d_lower in n_lower or n_lower in d_lower:
+            return d
+
+    return None
+
+
 def get_or_create_game_done_folder(output_done_dir, game):
     """
     Finds the matching game directory inside _OUTPUT_DONE or creates a safe named one.
+    Returns None for a record with no name instead of guessing at a folder.
     """
-    name = game.get("name", "")
-    folder_name = game.get("folder_name", "")
-    safe_name = re.sub(r'[^a-zA-Z0-9]', '_', name)
+    found = find_game_done_folder(output_done_dir, game)
+    if found is not None:
+        return found
 
-    if output_done_dir.exists():
-        existing_folders = [d for d in output_done_dir.iterdir() if d.is_dir()]
+    name = (game.get("name") or "").strip()
+    if not name:
+        return None
 
-        # 1. Exact match with folder_name or name
-        for d in existing_folders:
-            if folder_name and d.name.lower() == folder_name.lower():
-                return d
-            if d.name.lower() == name.lower() or d.name.lower() == safe_name.lower():
-                return d
-
-        # 2. Substring match
-        for d in existing_folders:
-            d_lower = d.name.lower()
-            n_lower = name.lower()
-            if d_lower in n_lower or n_lower in d_lower:
-                return d
-
-    # 3. Create new target folder if none exists
-    target = output_done_dir / safe_name
+    target = output_done_dir / re.sub(r'[^a-zA-Z0-9]', '_', name)
     target.mkdir(parents=True, exist_ok=True)
     return target
 
@@ -148,6 +225,8 @@ def ensure_game_cover_in_output_done(output_done_dir, game):
     If not, downloads it. Returns the relative path for index.html.
     """
     game_folder = get_or_create_game_done_folder(output_done_dir, game)
+    if game_folder is None:
+        return None, False
     cover_dir = game_folder / "cover"
     cover_file = cover_dir / "cover.jpg"
 
@@ -188,7 +267,11 @@ def find_game_steam_settings(game):
     # 1. Search in raw_path and all parent directories up to game root or drive root
     if raw_path_str:
         curr = Path(raw_path_str)
-        while curr and curr.parent != curr:
+        # Bounded walk-up: a steam_settings folder further up the tree belongs to a
+        # different game, so the search must not climb forever.
+        for _ in range(MAX_STEAM_SETTINGS_WALK_UP):
+            if not curr or curr.parent == curr:
+                break
             cand = curr / "steam_settings"
             if cand.exists() and (cand / "achievements.json").exists():
                 img_cand = cand / "img"
@@ -299,7 +382,7 @@ def build_achievements(incremental=False, console_override=None):
     if missing_files:
         console.print(
             Panel.fit(
-                f"[bold red]Critical Error: Missing required file(s):[/bold red]\n"
+                "[bold red]Critical Error: Missing required file(s):[/bold red]\n"
                 + "\n".join(f" - {f}" for f in missing_files),
                 border_style="red",
             )
@@ -453,8 +536,8 @@ def build_achievements(incremental=False, console_override=None):
                     unchanged += 1
                     continue
 
-            json_content = json.dumps(progress_data, separators=(",", ":"), ensure_ascii=False)
-            raw_content = json.dumps(schema_data, separators=(",", ":"), ensure_ascii=False)
+            json_content = _json_for_script(progress_data)
+            raw_content = _json_for_script(schema_data)
 
             # Base64 icon embedding
             icon_map = {}
@@ -477,7 +560,7 @@ def build_achievements(incremental=False, console_override=None):
             else:
                 console.print("  [yellow][WARN] Icon folder not found. No icons embedded.[/yellow]")
 
-            icon_map_json = json.dumps(icon_map, separators=(",", ":"))
+            icon_map_json = _json_for_script(icon_map)
 
             # Build HTML content
             output_html = template
@@ -548,7 +631,15 @@ def build_achievements(incremental=False, console_override=None):
     # 6. Update index.html with Sketch Layout UI
     # -------------------------------------------------------------
     console.print("\n[bold cyan][6/6] Publishing index.html with Sketch Layout UI...[/bold cyan]")
-    if index_file.exists():
+    existing_pages = list(output_dir.glob("*.html")) if output_dir.exists() else []
+    if index_file.exists() and existing_pages and not eligible_games:
+        # Nothing in games.json is prepared/done, so every card would be rebuilt from
+        # partial data and lose its title, cover and progress. Keep the committed page.
+        console.print(
+            " [bold yellow][SKIP][/bold yellow] games.json has no PREPARED/DONE games; "
+            "keeping the existing index.html instead of republishing it from partial data."
+        )
+    elif index_file.exists():
         html_files = list(output_dir.glob("*.html")) if output_dir.exists() else []
 
         done_games_map = {}
@@ -558,6 +649,8 @@ def build_achievements(incremental=False, console_override=None):
             safe_k = re.sub(r'[^a-zA-Z0-9]', '_', g.get("name", "")).lower() + ".html"
             done_games_map[safe_k] = g
 
+        store_meta_map = _load_store_metadata(local_store_root)
+
         if not html_files:
             cards_html = (
                 '<div class="empty"><h3>NO GAMES YET</h3><p>No games have been added to the Hall of Fame yet</p></div>'
@@ -566,7 +659,11 @@ def build_achievements(incremental=False, console_override=None):
             cards_list = []
             for hfile in sorted(html_files, key=lambda p: p.name.lower()):
                 file_key = hfile.name.lower()
-                game_obj = done_games_map.get(file_key, {})
+                game_obj = done_games_map.get(file_key)
+                if game_obj is None:
+                    # No games.json record: the store's metadata.json still knows the
+                    # real title, AppID and achievement total for this page.
+                    game_obj = store_meta_map.get(file_key, {})
                 display_name = game_obj.get("name") or hfile.stem.replace("_", " ")
                 app_id = game_obj.get("appid")
                 target_path = f"Hall of Fame/{hfile.name}"
@@ -574,10 +671,10 @@ def build_achievements(incremental=False, console_override=None):
                 # Cover Image: verify local path in _OUTPUT_DONE
                 cover_rel = game_obj.get("cover_local")
                 if not cover_rel or not (BASE_DIR / cover_rel).exists():
-                    # Check in _OUTPUT_DONE directly
-                    g_folder = get_or_create_game_done_folder(output_done_dir, game_obj)
-                    cand = g_folder / "cover" / "cover.jpg"
-                    if cand.exists():
+                    # Check in _OUTPUT_DONE directly (lookup only, never creates a folder)
+                    g_folder = find_game_done_folder(output_done_dir, game_obj)
+                    cand = (g_folder / "cover" / "cover.jpg") if g_folder is not None else None
+                    if cand is not None and cand.exists():
                         cover_rel = f"gbe_settings_generator/_OUTPUT_DONE/{g_folder.name}/cover/cover.jpg"
                     else:
                         cover_rel = game_obj.get("header_image", "")

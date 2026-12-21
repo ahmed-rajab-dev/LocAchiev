@@ -135,7 +135,7 @@ The single source of truth for the entire application.
     - If either exists, generator execution is completely skipped, eliminating redundant network scrapes.
   - **Unity Dual-Path Architecture**:
     - *Unity Root Directory*: The folder containing `Game.exe` and `<GameName>_Data`. `steam_settings` **MUST** be deployed here so the executable sees it on startup.
-    - *Unity Plugins Directory*: `<GameName>_Data/Plugins/x86_64` (or `Plugins/`). `steam_api(64).dll`, `api_old`, and `api_new` **MUST** be deployed strictly here. Never duplicate the DLL into the root for Unity games.
+    - *Unity Plugins Directory*: `<GameName>_Data/Plugins/x86_64` (or `Plugins/`). `steam_api(64).dll`, `api_old`, and `api_new` **MUST** be deployed here, and are also placed beside the executable at the game root: `discover_dll_targets()` always includes the main executable directory, and the duplicate copy is intentional (some wrappers load the DLL from the root).
   - **Sequential 4-Step Verification Pipeline**:
     1. `steam_settings`: If target `steam_settings` exists and is non-empty, skip copying (`[SKIP]`). Otherwise copy from generator output.
     2. `api_old` (Backup): If `api_old` already exists, skip (`[SKIP]`) to protect the authentic backup. Otherwise, if current DLL is not the emulator binary size, copy it to `api_old/`.
@@ -209,7 +209,7 @@ The single source of truth for the entire application.
 
 1. **Unity Game Engine Paths**:
    - *Mistake*: Putting `steam_api64.dll` in the game root, or putting `steam_settings` only in `Plugins/`.
-   - *Correction*: Always put `steam_settings` in the Game Root (next to `<Game>_Data` and `Game.exe`). Always put `steam_api(64).dll` inside `<Game>_Data/Plugins/x86_64` (or `Plugins/`).
+   - *Correction*: Always put `steam_settings` in the Game Root (next to `<Game>_Data` and `Game.exe`). Always put `steam_api(64).dll` inside `<Game>_Data/Plugins/x86_64` (or `Plugins/`); the deployment also places a copy next to the executable, which is intended.
 
 2. **File Locks During Reset**:
    - If a game or modding API (e.g., `StardewModdingAPI.exe`) is running in the background, Windows locks `steam_api64.dll` with `WinError 32 (Access Denied)`.

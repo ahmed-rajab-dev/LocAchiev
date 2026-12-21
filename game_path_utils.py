@@ -183,7 +183,7 @@ def resolve_execution_root(raw_path: Path) -> Path:
             break
         try:
             subdirs = [d for d in curr.iterdir() if d.is_dir() and not is_excluded_dir(d)]
-            game_subdirs = [d for d in subdirs if _looks_like_game_markers(d)]
+            game_subdirs = [d for d in subdirs if _looks_like_game_folder(d)]
             if len(game_subdirs) == 1:
                 curr = game_subdirs[0]
             elif len(subdirs) == 1:

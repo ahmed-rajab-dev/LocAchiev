@@ -113,10 +113,9 @@ def discover_dll_targets(
             sibling_names = {item.name.lower() for item in parent.iterdir() if item.is_file()}
         except Exception:
             sibling_names = set()
-        if any(
-            name in sibling_names or name.endswith((".rne", ".cdx"))
-            for name in ("steam_appid.txt", "steam_emu.ini")
-        ) or any(name.endswith((".rne", ".cdx")) for name in sibling_names):
+        if any(name in sibling_names for name in ("steam_appid.txt", "steam_emu.ini")) or any(
+            name.endswith((".rne", ".cdx")) for name in sibling_names
+        ):
             score += 20
         try:
             depth = len(parent.relative_to(game_root).parts)
@@ -499,7 +498,7 @@ def prepare_and_deploy_games():
     console.print()
     console.print(
         Panel.fit(
-            "[bold cyan]SEQUENTIAL AUDIT & HYBRID DEPLOYMENT PIPELINE[/bold cyan]\n"
+            "[bold cyan][3/4] SEQUENTIAL AUDIT & HYBRID DEPLOYMENT PIPELINE[/bold cyan]\n"
             "[dim]Dynamic root discovery, engine fingerprinting, PE scoring, and safe multi-target deployment[/dim]",
             border_style="cyan",
         )
