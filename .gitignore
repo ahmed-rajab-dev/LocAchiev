@@ -1,5 +1,4 @@
 # cache & data
-/gbe_settings_generator/_OUTPUT_DONE/
 /__pycache__
 
 # app
@@ -7,10 +6,10 @@
 # internal
 /versions
 /for-ai.md
-_OUTPUT/*
-!_OUTPUT/.gitkeep
-_OUTPUT_DONE/*
-!_OUTPUT_DONE/.gitkeep
+**/_OUTPUT/*
+!**/_OUTPUT/.gitkeep
+**/_OUTPUT_DONE/*
+!**/_OUTPUT_DONE/.gitkeep
 
 # others
 /.vscode
