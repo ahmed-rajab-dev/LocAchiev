@@ -1,0 +1,164 @@
+{
+  "2305370": {
+    "appid": "2305370",
+    "common": {
+      "name": "Eastward - Octopia",
+      "type": "DLC",
+      "parent": "977880",
+      "releasestate": "released",
+      "name_localized": {
+        "schinese": "风来之国 (Eastward) - 复活吧！海鸥镇",
+        "sc_schinese": "风来之国 (Eastward) - 复活吧！海鸥镇",
+        "japanese": "よみがえれ！カモメ町",
+        "tchinese": "風來之國 (Eastward) - 復活吧！海鷗鎮"
+      },
+      "oslist": "windows,macos",
+      "osarch": "64",
+      "osextended": "macos64",
+      "icon": "2c0938adeb2eca88c8753073c6d57cffe2cc9a56",
+      "releasestatesteamchina": "released",
+      "controller_support": "full",
+      "small_capsule": {
+        "english": "capsule_231x87.jpg",
+        "schinese": "capsule_231x87_schinese.jpg",
+        "tchinese": "capsule_231x87_tchinese.jpg",
+        "japanese": "capsule_231x87_japanese.jpg"
+      },
+      "header_image": {
+        "english": "4d91b4f0ef673ea35e6671dec8798cd3e62e7f1d/header.jpg",
+        "schinese": "header_schinese.jpg",
+        "tchinese": "header_tchinese.jpg",
+        "japanese": "header_japanese.jpg"
+      },
+      "library_assets": {
+        "library_header": "en"
+      },
+      "library_assets_full": {
+        "library_header": {
+          "image": {
+            "english": "4d91b4f0ef673ea35e6671dec8798cd3e62e7f1d/library_header.jpg"
+          },
+          "image2x": {
+            "english": "4d91b4f0ef673ea35e6671dec8798cd3e62e7f1d/library_header_2x.jpg"
+          }
+        }
+      },
+      "store_screenshot": "ss_c3e35bbd8e25af924b3b9cbf087f1f0c77dcf68a.jpg",
+      "store_asset_mtime": "1753369547",
+      "associations": {
+        "0": {
+          "type": "developer",
+          "name": "Pixpil"
+        },
+        "1": {
+          "type": "publisher",
+          "name": "Chucklefish"
+        },
+        "2": {
+          "type": "publisher",
+          "name": "XD"
+        },
+        "3": {
+          "type": "franchise",
+          "name": "Eastward"
+        }
+      },
+      "primary_genre": "1",
+      "genres": {
+        "0": "1",
+        "1": "25",
+        "2": "4",
+        "3": "23",
+        "4": "3",
+        "5": "28"
+      },
+      "category": {
+        "category_28": "1",
+        "category_2": "1",
+        "category_23": "1",
+        "category_45": "1",
+        "category_46": "1",
+        "category_62": "1"
+      },
+      "supported_languages": {
+        "english": {
+          "supported": "true",
+          "subtitles": "true"
+        },
+        "schinese": {
+          "supported": "true",
+          "subtitles": "true"
+        },
+        "tchinese": {
+          "supported": "true",
+          "subtitles": "true"
+        },
+        "japanese": {
+          "supported": "true",
+          "subtitles": "true"
+        },
+        "french": {
+          "supported": "true",
+          "subtitles": "true"
+        },
+        "german": {
+          "supported": "true",
+          "subtitles": "true"
+        },
+        "spanish": {
+          "supported": "true",
+          "subtitles": "true"
+        }
+      },
+      "steam_release_date": "1706694940",
+      "gameid": "2305370",
+      "store_tags": {
+        "0": "21",
+        "1": "122",
+        "2": "492",
+        "3": "19",
+        "4": "597",
+        "5": "599",
+        "6": "3964",
+        "7": "87918",
+        "8": "10235",
+        "9": "1654",
+        "10": "3871",
+        "11": "3920",
+        "12": "4520",
+        "13": "15564",
+        "14": "1756",
+        "15": "4182",
+        "16": "1702",
+        "17": "4726"
+      },
+      "review_score": "8",
+      "review_percentage": "85"
+    },
+    "extended": {
+      "dlcforappid": "977880",
+      "mustownapptopurchase": "977880",
+      "developer": "Pixpil",
+      "publisher": "Chucklefish",
+      "homepage": "https://eastwardgame.com/",
+      "dlcavailableonstore": "1"
+    },
+    "config": {
+      "steam_china_only": {
+        "steam_china_enable_duration_control": "0",
+        "steam_china_duration_control_show_interstitial": "0"
+      }
+    },
+    "depots": {
+      "branches": {
+        "steam_china_only": {
+          "sc_schinese": "仅中国"
+        }
+      }
+    },
+    "_missing_token": false,
+    "_change_number": 39323160,
+    "_sha": "10f8e50deb12908170fbec44ff7c752f0b721ed3",
+    "_size": 3378
+  }
+}

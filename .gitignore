@@ -3,15 +3,14 @@
 /__pycache__
 
 # app
-/index.html
-"/Hall of Fame"
 
 # internal
-/gbe_settings_generator
 /versions
 /for-ai.md
-/archive
-/documentation
+_OUTPUT/*
+!_OUTPUT/.gitkeep
+_OUTPUT_DONE/*
+!_OUTPUT_DONE/.gitkeep
 
 # others
 /.vscode

@@ -1,0 +1,38 @@
+{
+  "quota": "32000000",
+  "maxnumfiles": "99",
+  "savefiles": {
+    "0": {
+      "root": "WinAppDataRoaming",
+      "path": "Pixpil/Eastward/steam_{64BitSteamID}",
+      "pattern": "*",
+      "recursive": "1"
+    }
+  },
+  "rootoverrides": {
+    "0": {
+      "root": "WinAppDataRoaming",
+      "os": "MacOS",
+      "oscompare": "=",
+      "useinstead": "MacAppSupport",
+      "pathtransforms": {
+        "0": {
+          "find": "Pixpil/Eastward/steam_{64BitSteamID}",
+          "replace": "Pixpil/Eastward/steam_{64BitSteamID}"
+        }
+      }
+    },
+    "1": {
+      "root": "WinAppDataRoaming",
+      "os": "Linux",
+      "oscompare": "=",
+      "useinstead": "LinuxHome",
+      "pathtransforms": {
+        "0": {
+          "find": "Pixpil/Eastward/steam_{64BitSteamID}",
+          "replace": ".Pixpil/Eastward/steam_{64BitSteamID}"
+        }
+      }
+    }
+  }
+}
