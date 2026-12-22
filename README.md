@@ -65,7 +65,8 @@ flowchart TD
 The central state database and metadata hub for the entire system. Every tool reads from and writes to this file.
 - **Key Fields**:
   - `appid`: Unique Steam AppID.
-  - `status`: Current game lifecycle stage (`scanned`, `active`, `prepared`, `done`).
+  - `status`: Last known lifecycle stage (`scanned`, `active`, `prepared`, `done`). Advisory only: no tool gates on it. What gets built is decided by the achievement store.
+  - `deployment`: Written by `prepare_games.py` when it deploys a game. Records the paths it wrote (`steam_settings`, `binaries`, `created_files`) so `reset.py` can revert exactly those files.
   - `raw_path`: Resolved directory path to the DLL location (or game root).
   - `steam_api`: Architecture (`64` for 64-bit `steam_api64.dll`, `86` for 32-bit `steam_api.dll`).
   - `is_unity`: Boolean flag determining whether the game requires specialized Unity dual-path handling.
@@ -121,7 +122,7 @@ The central state database and metadata hub for the entire system. Every tool re
   - **Executable-Adjacent `steam_settings/`**: Place `steam_settings/` beside the game executable only, while treating pre-cracked/ColdClient files as standard legacy files for backup (`api_old/`) and replacement.
 - **Archive & DB Promotion**:
   - Moves generator artifacts into `_OUTPUT_DONE/<GameName>/`.
-  - Sets game status to `prepared` in `games.json`.
+  - Records the deployment in `games.json` under `deployment` (the `steam_settings` path, every DLL path per target directory, and any file it created) and sets status to `prepared` as an advisory breadcrumb.
 
 ---
 
@@ -134,7 +135,7 @@ The central state database and metadata hub for the entire system. Every tool re
 - **Most-Comprehensive Bidirectional Sync**:
   - On every `build.py` run, compares `LocAchiev_Data` and `AppData` and merges each game's data to the most comprehensive state (union of all unlocked achievements, richest schema, and highest playtime).
 - **3-Stage Build Execution Flow**:
-  1. Scans `prepared` games in `games.json` and updates/stores their achievement data into `LocAchiev_Data/Achievements/<AppID>/`.
+  1. Imports achievement data into `LocAchiev_Data/Achievements/<AppID>/` for every AppID that has GSE Saves data or a store directory, taking the title from the store's `metadata.json` first and `games.json` second. No status field is consulted.
   2. Runs bidirectional sync between `LocAchiev_Data/Achievements` and `%APPDATA%\LocAchievs\UserData\Achievements`.
   3. Imports achievement data and `icons/` from `LocAchiev_Data/Achievements` to compile self-contained `Hall of Fame/<Game>.html` pages and update `index.html`.
 - **Zero-Dependency Base64 Encoding**:
@@ -146,7 +147,7 @@ The central state database and metadata hub for the entire system. Every tool re
   - Skips downloading if the cover is already cached.
 - **Sketch Layout UI Dashboard (`index.html`)**:
   - Generates the main library view displaying game cover thumbnails, genre pills, unlocked achievement counts (sourced from `LocAchiev_Data`), completion percentages, and CSS-animated gradient progress bars.
-  - Automatically flips game status in `games.json` to `done` once an achievement page is compiled.
+  - **Build eligibility comes from the store**: a game is built when `LocAchiev_Data/Achievements/<AppID>/` holds both `metadata.json` and `progress.json`. `games.json` is a lookup for extra metadata (header image, genres), not a gate, so a game that was never marked `prepared` still gets its page.
 
 ---
 
@@ -154,7 +155,7 @@ The central state database and metadata hub for the entire system. Every tool re
 **The Reversion & Maintenance Center.** Restores game folders to their pristine pre-emulator state and manages testing environments.
 - **Interactive Operations**:
   - `[1] Reset Web/Testing Environment`: Empties `Hall of Fame/` and resets `done` games back to `prepared`.
-  - `[2] Revert Game Folders to Clean State`: Lists `prepared` and `done` games (`#`, `Game Name`, `AppID`, `Status`, `Root Path`) using the same selection syntax as `prepare_games.py`, restores original DLLs, and purges emulator modifications.
+  - `[2] Revert Game Folders to Clean State`: Lists deployed games (`#`, `Game Name`, `AppID`, `Status`, `Root Path`) using the same selection syntax as `prepare_games.py`. When a game carries a `deployment` record, the exact recorded paths are reverted; otherwise it falls back to walking the game tree for `api_new`/`api_old`.
   - `[3] Complete Factory Reset`: Executes Option 2 followed by Option 1.
   - `[4] Delete games.json Only`: Prompts for confirmation (`y/N`) and permanently deletes `games.json` without touching game directories or `Hall of Fame/`.
 - **Safe Bottom-Up Traversal (`os.walk(..., topdown=False)`)**:

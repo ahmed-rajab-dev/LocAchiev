@@ -4,6 +4,7 @@ import re
 import shutil
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from rich.console import Console
 from rich.panel import Panel
@@ -113,10 +114,9 @@ def discover_dll_targets(
             sibling_names = {item.name.lower() for item in parent.iterdir() if item.is_file()}
         except Exception:
             sibling_names = set()
-        if any(
-            name in sibling_names or name.endswith((".rne", ".cdx"))
-            for name in ("steam_appid.txt", "steam_emu.ini")
-        ) or any(name.endswith((".rne", ".cdx")) for name in sibling_names):
+        if any(name in sibling_names for name in ("steam_appid.txt", "steam_emu.ini")) or any(
+            name.endswith((".rne", ".cdx")) for name in sibling_names
+        ):
             score += 20
         try:
             depth = len(parent.relative_to(game_root).parts)
@@ -382,9 +382,11 @@ def prepare_and_deploy_games():
         console.print(f" [bold red][ERROR][/bold red] Failed reading '{games_json_file.name}': {e}")
         return False
 
+    # Anything with an AppID that has no deployment record yet is a candidate. The
+    # status field is advisory, so it is not used to hide games from this list.
     active_games = [
         g for g in games.values()
-        if g.get("status") == "active" and g.get("appid")
+        if g.get("appid") and not isinstance(g.get("deployment"), dict)
     ]
 
     # -------------------------------------------------------------
@@ -417,7 +419,7 @@ def prepare_and_deploy_games():
         console.print()
         console.print(games_table)
     else:
-        console.print("\n[yellow][INFO] No matching active games found awaiting selection for this filter.[/yellow]")
+        console.print("\n[yellow][INFO] No games with an AppID are awaiting selection for this filter.[/yellow]")
 
     console.print()
     user_input = console.input(
@@ -499,7 +501,7 @@ def prepare_and_deploy_games():
     console.print()
     console.print(
         Panel.fit(
-            "[bold cyan]SEQUENTIAL AUDIT & HYBRID DEPLOYMENT PIPELINE[/bold cyan]\n"
+            "[bold cyan][3/4] SEQUENTIAL AUDIT & HYBRID DEPLOYMENT PIPELINE[/bold cyan]\n"
             "[dim]Dynamic root discovery, engine fingerprinting, PE scoring, and safe multi-target deployment[/dim]",
             border_style="cyan",
         )
@@ -568,6 +570,20 @@ def prepare_and_deploy_games():
             for t_dir, t_mode in target_dirs:
                 console.print(f"  [cyan][DISCOVERY][/cyan] DLL Target ({t_mode}): {t_dir}")
 
+            # What this run actually puts on disk, recorded as paths. reset.py reverts
+            # these files directly, so a rollback no longer depends on a status value
+            # in games.json or on walking a tree looking for api_new folders.
+            deployment = {
+                "deployed_at": datetime.now(timezone.utc).isoformat(),
+                "config_source": str(folder),
+                "game_root": str(game_root),
+                "exe_dir": str(exe_dir),
+                "engine": engine_type,
+                "steam_settings": "",
+                "created_files": [],
+                "binaries": [],
+            }
+
             # -------------------------------------------------------------
             # STEP 1: Deploy steam_settings (at exe_dir only) & steam_interfaces.txt
             # -------------------------------------------------------------
@@ -590,6 +606,9 @@ def prepare_and_deploy_games():
                 else:
                     console.print("    [dim yellow][SKIP][/dim yellow] 'steam_settings' not found in generator output.")
 
+            if dest_steam_settings.is_dir():
+                deployment["steam_settings"] = str(dest_steam_settings)
+
             # Ensure dual steam_appid.txt (inside steam_settings/ and beside main executable)
             if app_id_str:
                 for appid_file in (dest_steam_settings / "steam_appid.txt", exe_dir / "steam_appid.txt"):
@@ -597,6 +616,7 @@ def prepare_and_deploy_games():
                         try:
                             appid_file.parent.mkdir(parents=True, exist_ok=True)
                             appid_file.write_text(app_id_str, encoding="utf-8")
+                            deployment["created_files"].append(str(appid_file))
                             console.print(f"    [bold green][SUCCESS][/bold green] Created '{appid_file.name}' at: {appid_file.parent}")
                         except Exception as e:
                             console.print(f"    [yellow][WARN][/yellow] Failed creating '{appid_file}': {e}")
@@ -617,6 +637,7 @@ def prepare_and_deploy_games():
                     src_legacy = companions_dir / "Steam.dll"
                     if src_legacy.exists():
                         deploy_binary_with_backup(src_legacy, dll_target_dir, "Steam.dll", known_emu_sizes)
+                        deployment["binaries"].append({"path": str(dll_target_dir / "Steam.dll"), "mode": target_mode})
                     else:
                         console.print("    [bold red][ERROR][/bold red] Missing 'emu_companions/Steam.dll' for legacy game.")
                     continue
@@ -627,6 +648,7 @@ def prepare_and_deploy_games():
                     src_dll_path = default_dll_dir / t_dll_name
 
                 deploy_binary_with_backup(src_dll_path, dll_target_dir, t_dll_name, known_emu_sizes)
+                deployment["binaries"].append({"path": str(dll_target_dir / t_dll_name), "mode": target_mode})
 
                 # Conditional companion DLLs: only deploy if steamclient(64).dll already exists
                 sc_name = "steamclient64.dll" if target_mode == "64" else "steamclient.dll"
@@ -636,9 +658,11 @@ def prepare_and_deploy_games():
                     src_sc = companions_dir / sc_name
                     if src_sc.exists():
                         deploy_binary_with_backup(src_sc, dll_target_dir, sc_name, known_emu_sizes)
+                        deployment["binaries"].append({"path": str(dll_target_dir / sc_name), "mode": target_mode})
                     src_gor = companions_dir / gor_name
                     if src_gor.exists():
                         deploy_binary_with_backup(src_gor, dll_target_dir, gor_name, known_emu_sizes)
+                        deployment["binaries"].append({"path": str(dll_target_dir / gor_name), "mode": target_mode})
 
             # --- Archive & Update Database ---
             safe_game_name = re.sub(r'[\\/:*?"<>|]', "_", game_name)
@@ -654,12 +678,18 @@ def prepare_and_deploy_games():
                 except Exception as e:
                     console.print(f"  [bold red][ERROR][/bold red] Failed archiving output folder: {e}")
 
+            # Keep only paths that really exist now, so the record describes the
+            # deployment rather than the attempt. The status field stays for
+            # compatibility and is advisory: nothing gates on it any more.
+            deployment["binaries"] = [b for b in deployment["binaries"] if Path(b["path"]).exists()]
+            deployment["created_files"] = [f for f in deployment["created_files"] if Path(f).exists()]
+            game["deployment"] = deployment
             game["status"] = "prepared"
 
     # -------------------------------------------------------------
     # Step 6: Save updated database
     # -------------------------------------------------------------
-    console.print(f"\n[bold cyan][4/4] Saving updated status to {games_json_file.name}...[/bold cyan]")
+    console.print(f"\n[bold cyan][4/4] Saving deployment records to {games_json_file.name}...[/bold cyan]")
     try:
         with open(games_json_file, "w", encoding="utf-8") as f:
             json.dump(games, f, indent=2, ensure_ascii=False)
@@ -675,14 +705,14 @@ def prepare_and_deploy_games():
     if output_done_dir.exists():
         processed_count = len([d for d in output_done_dir.iterdir() if d.is_dir()])
 
-    prepared_count = sum(1 for g in games.values() if g.get("status") == "prepared")
+    prepared_count = sum(1 for g in games.values() if isinstance(g.get("deployment"), dict))
 
     summary_table = Table(title="Preparation & Deployment Summary", border_style="cyan")
     summary_table.add_column("Metric", style="bold")
     summary_table.add_column("Value", style="green")
 
     summary_table.add_row("Status", "SUCCESS")
-    summary_table.add_row("Total Prepared Games", str(prepared_count))
+    summary_table.add_row("Games With a Deployment Record", str(prepared_count))
     summary_table.add_row("Archived Games in _OUTPUT_DONE", str(processed_count))
     summary_table.add_row("Database Updated", "Yes")
 

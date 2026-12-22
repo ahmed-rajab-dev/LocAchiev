@@ -18,6 +18,36 @@ else:
 
 console = Console()
 
+# AppIDs that ship with SDK samples, repacks and test kits rather than a real game.
+# 480 is Spacewar, the Steamworks SDK test app.
+PLACEHOLDER_APPIDS = {480}
+
+
+def _name_tokens(value):
+    """Lowercase word tokens of 3+ characters, for comparing a Steam name with a folder name."""
+    return {t for t in re.split(r"[^a-z0-9]+", (value or "").lower()) if len(t) >= 3}
+
+
+def validate_appid(app_id, folder_name, steam_meta):
+    """
+    Returns a rejection reason when an AppID should not be trusted, otherwise None.
+
+    Only judges what the Steam API actually answered, so an offline scan (where the
+    API call fails outright) is never rejected on a guess.
+    """
+    if app_id in PLACEHOLDER_APPIDS:
+        return f"placeholder AppID {app_id} (Spacewar test app, ships with SDKs and repacks)"
+    if steam_meta.get("api_status") == "not_found":
+        return f"Steam Store API has no appdetails entry for AppID {app_id}"
+    steam_name = steam_meta.get("steam_name") or ""
+    steam_tokens = _name_tokens(steam_name)
+    folder_tokens = _name_tokens(folder_name)
+    # Only compare when both sides have a word to compare; a folder made of short
+    # tokens ("HL2", "3.CO-OP") is not evidence of a wrong AppID.
+    if steam_tokens and folder_tokens and not (steam_tokens & folder_tokens):
+        return f"Steam name '{steam_name}' shares no word with folder '{folder_name}'"
+    return None
+
 
 def fetch_steam_metadata(appid):
     """
@@ -42,6 +72,7 @@ def fetch_steam_metadata(appid):
         if str_id in data and data[str_id].get("success"):
             details = data[str_id].get("data", {})
             return {
+                "api_status": "ok",
                 "steam_name": details.get("name"),
                 "header_image": details.get("header_image"),
                 "total_achievements": details.get("achievements", {}).get("total", 0),
@@ -49,6 +80,8 @@ def fetch_steam_metadata(appid):
                 "release_date": details.get("release_date", {}).get("date", ""),
                 "short_description": details.get("short_description", ""),
             }
+        # The API answered, and its answer was that this AppID has no store entry.
+        return {"api_status": "not_found"}
     except Exception as e:
         console.print(f" [dim yellow][STEAM-API] Could not fetch metadata for AppID {appid} (Offline/Timeout): {e}[/dim yellow]")
 
@@ -102,7 +135,7 @@ def scan_games_directory(games_path_input=None):
         except Exception as e:
             console.print(f" [bold red][ERROR][/bold red] Failed reading games.json: {e}")
     else:
-        console.print(f"[yellow][LOG] No existing games.json found. A new database will be created.[/yellow]")
+        console.print("[yellow][LOG] No existing games.json found. A new database will be created.[/yellow]")
 
     existing_names = {g.get("name", "").strip().lower() for g in games.values()}
     # Also track folder names if recorded
@@ -127,6 +160,8 @@ def scan_games_directory(games_path_input=None):
     not_found_count = 0
     mismatch_count = 0
     enriched_count = 0
+    rejected_count = 0
+    duplicate_count = 0
 
     for folder in sub_folders:
         game_name = folder.name
@@ -281,16 +316,38 @@ def scan_games_directory(games_path_input=None):
             if final_app_id:
                 console.print(f" [bold magenta][STEAM-API] Querying Steam Store API for AppID {final_app_id}...[/bold magenta]")
                 steam_meta = fetch_steam_metadata(final_app_id)
-                if steam_meta:
+                if steam_meta.get("api_status") == "ok":
                     enriched_count += 1
                     console.print(
                         f"   -> [bold green]Enriched:[/bold green] '{steam_meta.get('steam_name')}' | "
                         f"Genres: {steam_meta.get('genres', [])} | Total Achievements: {steam_meta.get('total_achievements', 0)}"
                     )
 
+            if final_app_id:
+                rejection = validate_appid(final_app_id, game_name, steam_meta)
+                if rejection:
+                    console.print(
+                        f" [bold red][APPID-REJECTED][/bold red] {rejection}. "
+                        f"Recording '{game_name}' without an AppID."
+                    )
+                    final_app_id = None
+                    steam_meta = {}
+                    rejected_count += 1
+
             display_name = steam_meta.get("steam_name") or game_name
             safe_name = re.sub(r"[^a-zA-Z0-9]", "_", display_name)
             game_key = str(final_app_id) if final_app_id else f"pending_{safe_name}"
+
+            # Never overwrite a record that another folder already claimed.
+            existing_record = games.get(game_key)
+            if existing_record and existing_record.get("raw_path") != raw_folder_directory:
+                console.print(
+                    f" [bold red][APPID-DUPLICATE][/bold red] Key '{game_key}' already belongs to "
+                    f"'{existing_record.get('name')}' ({existing_record.get('raw_path')}); "
+                    f"keeping the first record and skipping '{game_name}'."
+                )
+                duplicate_count += 1
+                continue
 
             games[game_key] = {
                 "name": display_name,
@@ -337,6 +394,8 @@ def scan_games_directory(games_path_input=None):
     summary_table.add_row("New Games Added to Database", str(added_count), style="green" if added_count > 0 else "white")
     summary_table.add_row("Games Enriched via Steam API", str(enriched_count), style="magenta" if enriched_count > 0 else "white")
     summary_table.add_row("AppID Mismatches (Warnings)", str(mismatch_count), style="red" if mismatch_count > 0 else "green")
+    summary_table.add_row("AppIDs Rejected", str(rejected_count), style="red" if rejected_count > 0 else "green")
+    summary_table.add_row("AppID Duplicates (Kept First)", str(duplicate_count), style="red" if duplicate_count > 0 else "green")
     summary_table.add_row("Skipped (Already in Database)", str(skipped_count), style="yellow" if skipped_count > 0 else "white")
     summary_table.add_row("Skipped (DLL Not Found)", str(not_found_count), style="dim" if not_found_count > 0 else "white")
 

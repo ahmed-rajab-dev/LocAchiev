@@ -1,10 +1,15 @@
 # cache & data
-/__pycache__
+**/__pycache__/
+*.pyc
 
 # app
 
 # internal
 /versions
+
+# Steam credentials written by the GBE generator in token mode (-tok).
+# Never commit this file; see APPLY.md for the rotation and history purge.
+gbe_settings_generator/refresh_tokens.json
 /for-ai.md
 **/_OUTPUT/*
 !**/_OUTPUT/.gitkeep
