@@ -136,6 +136,54 @@ def _read_playtime(path: Path) -> float:
         return -1.0
 
 
+STORE_REQUIRED_FILES = ("metadata.json", "progress.json")
+
+
+def is_managed_store_dir(store_dir: Path) -> bool:
+    """
+    True when a store directory holds metadata.json and progress.json.
+
+    This is the only definition of "a game the tool manages". Nothing in the
+    pipeline reads a status field out of games.json to decide what to build.
+    """
+    directory = Path(store_dir)
+    return all((directory / name).is_file() for name in STORE_REQUIRED_FILES)
+
+
+def scan_store_records(local_root: Path) -> list[dict]:
+    """
+    Describes every AppID directory under local_root.
+
+    Each record carries appid, name, html_file, achievement counts, the store path
+    and a `managed` flag from is_managed_store_dir(). A directory without a usable
+    metadata.json is still listed (managed=False) so a caller can report it rather
+    than pretend it does not exist.
+    """
+    records = []
+    root = Path(local_root)
+    try:
+        store_dirs = sorted((d for d in root.iterdir() if d.is_dir()), key=lambda d: d.name)
+    except OSError:
+        return records
+
+    for store_dir in store_dirs:
+        meta = _read_json_safe(store_dir / "metadata.json", {})
+        if not isinstance(meta, dict):
+            meta = {}
+        records.append(
+            {
+                "appid": str(meta.get("appid") or store_dir.name).strip(),
+                "name": str(meta.get("name") or "").strip(),
+                "html_file": str(meta.get("html_file") or "").strip(),
+                "unlocked_count": meta.get("unlocked_count", 0),
+                "total_count": meta.get("total_count", 0),
+                "store_dir": str(store_dir),
+                "managed": is_managed_store_dir(store_dir),
+            }
+        )
+    return records
+
+
 def save_game_achievements(
     store_root: Path,
     app_id: str,

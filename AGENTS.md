@@ -83,7 +83,7 @@ Any AI agent interacting with this repository **MUST** adhere strictly to the fo
                 ▼                               ▼
      [Hall of Fame/<Game>.html]           [index.html]
     (Base64 embedded icons & data)     (Central Sketch UI Dashboard)
-    (Status: 'prepared' -> 'done')
+    (Store: LocAchiev_Data/Achievements/<AppID>)
                                 │
                                 ▼
        [reset.py] (Revert & Cleanup Engine -> Back to 'active')
@@ -98,11 +98,12 @@ The single source of truth for the entire application.
 - **Key Schema Properties**:
   - `appid` (int/str): Steam AppID.
   - `name` (str): Clean game title.
-  - `status` (str): Lifecycle stage:
+  - `status` (str): Last known lifecycle stage, advisory only. Nothing reads it to decide what to build, deploy or revert:
     - `scanned`: Discovered by scanner, awaiting manual AppID verification.
     - `active`: Verified AppID and valid filesystem path, ready for preparation.
     - `prepared`: Emulator binaries and configs deployed, awaiting gameplay.
-    - `done`: Standalone achievement page successfully compiled.
+    - `done`: Written by older versions only; current builds do not set it.
+  - `deployment` (dict): Written by `prepare_games.py`. Holds `deployed_at`, `game_root`, `exe_dir`, `engine`, `steam_settings`, `binaries` (path + mode per DLL) and `created_files` (e.g. `steam_appid.txt`). `reset.py` reverts these paths directly, and removes the record once reverted.
   - `raw_path` (str): Exact filesystem path to the DLL location (or game root).
   - `steam_api` (str): `"64"` for `steam_api64.dll`, `"86"` for 32-bit `steam_api.dll`.
   - `is_unity` (bool): Engine detection flag triggering Unity dual-path handling.
@@ -141,7 +142,7 @@ The single source of truth for the entire application.
     2. `api_old` (Backup): If `api_old` already exists, skip (`[SKIP]`) to protect the authentic backup. Otherwise, if current DLL is not the emulator binary size, copy it to `api_old/`.
     3. `steam_api(64).dll` (Deploy): If target DLL matches emulator binary size, skip (`[SKIP]`). Otherwise deploy.
     4. `api_new` (Tracking): If `api_new` already contains a matching binary, skip (`[SKIP]`). Otherwise place a copy inside `api_new/`.
-  - **Finalize**: Archives generator output to `_OUTPUT_DONE/<SafeGameName>` and updates status to `prepared` in `games.json`.
+  - **Finalize**: Archives generator output to `_OUTPUT_DONE/<SafeGameName>`, writes the `deployment` record of the paths it actually placed on disk, and updates status to `prepared` (advisory).
   - **Approved Next Evolution (Option 4 Hybrid Spec)**: Upgrades `prepare_games.py` to use `_DEFAULT/0/` `regular` DLLs (`emu-win-release/release/regular/`), auto-generate `steam_interfaces.txt` via `generate_interface/`, place `steam_appid.txt` both in `steam_settings/` and beside the game executable, deploy `steam_settings/` beside the executable only, conditionally deploy `steamclient(64).dll` / `GameOverlayRenderer(64).dll` (only when `steamclient(64).dll` already exists) and `Steam.dll` (only when `steam.dll` exists), treat pre-cracked/ColdClient files as legacy backups, default to 64-bit when both exist, and use Hybrid Option 4 target discovery (pending candidate-list approval).
 
 ---
@@ -164,8 +165,8 @@ The single source of truth for the entire application.
     - Subsequent builds read directly from disk with zero network requests.
   - **Dashboard (`index.html`)**:
     - Renders the custom Sketch Layout UI displaying game cards, progress bars, genre pills, unlocked counts, and links to `Hall of Fame/<Game>.html`.
-    - Promotes game status in `games.json` to `done`.
-  - **Build Eligibility**: Both `prepared` and `done` games are processed, so later cycles keep refreshing pages and dashboard stats after the first successful build.
+    - Writes `html_file` back to `games.json` for compatibility. It no longer sets `status`.
+  - **Build Eligibility**: The store decides. A game is built when `LocAchiev_Data/Achievements/<AppID>/` holds both `metadata.json` and `progress.json`; titles and AppIDs come from that `metadata.json` first and `games.json` second. `games.json` status values are never consulted, so a game whose status was never promoted still gets a page.
   - **Incremental Output**: `build_achievements(incremental=True, console_override=...)` fingerprints `template.html`, `progress.json`, `schema.json`, and the icons directory per AppID, skips unchanged pages, and writes `games.json` / `index.html` only when their content actually changed. Fingerprints persist in `LocAchiev_Data/build_state.json`.
 
 ---
@@ -191,7 +192,7 @@ The single source of truth for the entire application.
 - **Logic**:
   - Main menu offers:
     - `[1]` Reset Web/Testing Environment (clears `Hall of Fame/`, resets `done` -> `prepared`).
-    - `[2]` Revert Game Folders to Clean State (lists `prepared` and `done` games with `#`, `Game Name`, `AppID`, `Status`, and `Root Path`; uses the same selection syntax as `prepare_games.py`; uninstalls emulator files from selected game installations).
+    - `[2]` Revert Game Folders to Clean State (lists deployed games with `#`, `Game Name`, `AppID`, `Status`, and `Root Path`; uses the same selection syntax as `prepare_games.py`; uninstalls emulator files from selected game installations). A game with a `deployment` record is reverted from those exact paths; a game without one falls back to the bottom-up `api_new`/`api_old` walk below.
     - `[3]` Complete Factory Reset (both 2 and 1).
     - `[4]` Delete `games.json` Only (prompts `y/N` confirmation and permanently deletes `games.json`).
   - Traversal is strictly **bottom-up** using `os.walk(game_root, topdown=False)`:

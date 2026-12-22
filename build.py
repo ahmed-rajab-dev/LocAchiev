@@ -14,6 +14,7 @@ from achievement_store import (
     get_store_paths,
     load_game_from_store,
     save_game_achievements,
+    scan_store_records,
     sync_achievement_stores,
 )
 
@@ -82,6 +83,36 @@ def _json_for_script(value):
     return json.dumps(value, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
 
 
+def _find_game_record(games, app_id):
+    """
+    Returns the games.json record for an AppID, matched by key first and then by the
+    record's own appid value. Returns {} when games.json has no such entry, which is
+    normal: the store is the source of truth and games.json is a lookup that may lag.
+    """
+    app_id = str(app_id or "").strip()
+    if not app_id:
+        return {}
+    record = games.get(app_id)
+    if isinstance(record, dict):
+        return record
+    for candidate in games.values():
+        if isinstance(candidate, dict) and str(candidate.get("appid") or "").strip() == app_id:
+            return candidate
+    return {}
+
+
+def _html_file_for(record, store_record, game_name):
+    """
+    Page filename for a game: store metadata first, games.json second, sanitized
+    title last. The store wins because it is written by the run that built the page.
+    """
+    for value in ((store_record or {}).get("html_file"), (record or {}).get("html_file")):
+        value = str(value or "").strip()
+        if value:
+            return value
+    return f"{re.sub(r'[^a-zA-Z0-9]', '_', game_name)}.html"
+
+
 def _load_store_metadata(local_store_root):
     """
     Maps html_file (lowercase) to the store's own metadata.json record.
@@ -90,28 +121,16 @@ def _load_store_metadata(local_store_root):
     show the real title, AppID and achievement total instead of a mangled filename.
     """
     meta_by_html = {}
-    try:
-        store_dirs = [d for d in Path(local_store_root).iterdir() if d.is_dir()]
-    except OSError:
-        return meta_by_html
-
-    for store_dir in sorted(store_dirs, key=lambda d: d.name):
-        try:
-            with open(store_dir / "metadata.json", "r", encoding="utf-8-sig") as f:
-                meta = json.load(f)
-        except Exception:
-            continue
-        if not isinstance(meta, dict):
-            continue
-        html_file = str(meta.get("html_file") or "").strip().lower()
+    for store_record in scan_store_records(local_store_root):
+        html_file = (store_record.get("html_file") or "").lower()
         if not html_file:
             continue
         meta_by_html.setdefault(
             html_file,
             {
-                "name": meta.get("name") or "",
-                "appid": meta.get("appid") or store_dir.name,
-                "total_achievements": meta.get("total_count", 0),
+                "name": store_record.get("name") or "",
+                "appid": store_record.get("appid") or "",
+                "total_achievements": store_record.get("total_count", 0),
             },
         )
     return meta_by_html
@@ -414,27 +433,44 @@ def build_achievements(incremental=False, console_override=None):
     games_snapshot = json.dumps(games, sort_keys=True, ensure_ascii=False)
 
     # -------------------------------------------------------------
-    # 2. Identify PREPARED/DONE games & update/store achievement data
+    # 2. Import achievement data into the persistent store
     # -------------------------------------------------------------
-    console.print("\n[bold cyan][2/6] Identifying PREPARED/DONE games & updating persistent store...[/bold cyan]")
-    eligible_games = [
-        g for g in games.values()
-        if g.get("status") in ("prepared", "done") and g.get("appid")
-    ]
+    console.print("\n[bold cyan][2/6] Updating the persistent store from GSE Saves...[/bold cyan]")
+    # Candidates come from both sides: a games.json record may have achievement data
+    # waiting in GSE Saves that the store has never seen, and a store directory may
+    # exist for a game games.json does not know about. Neither list decides what is
+    # built; step 4 asks the store.
+    candidates = {}
+    for store_record in scan_store_records(local_store_root):
+        candidates[store_record["appid"]] = store_record
+    for record in games.values():
+        if not isinstance(record, dict):
+            continue
+        record_app_id = str(record.get("appid") or "").strip()
+        if not record_app_id:
+            continue
+        candidates.setdefault(
+            record_app_id,
+            {
+                "appid": record_app_id,
+                "name": record.get("name", ""),
+                "html_file": record.get("html_file", ""),
+                "managed": False,
+            },
+        )
 
     console.print(
-        f" [bold green][OK][/bold green] Found [bold yellow]{len(eligible_games)}[/bold yellow] eligible game(s)."
+        f" [bold green][OK][/bold green] Found [bold yellow]{len(candidates)}[/bold yellow] game(s) with an AppID."
     )
 
     stored_created = 0
     stored_updated = 0
-    for game in eligible_games:
-        game_name = game.get("name", "Unknown Game")
-        app_id = str(game.get("appid"))
-        safe_name = re.sub(r'[^a-zA-Z0-9]', '_', game_name)
-        html_filename = f"{safe_name}.html"
+    for app_id, store_record in sorted(candidates.items()):
+        game = _find_game_record(games, app_id)
+        game_name = store_record.get("name") or game.get("name") or f"AppID {app_id}"
+        html_filename = _html_file_for(game, store_record, game_name)
 
-        raw_path, img_path = find_game_steam_settings(game)
+        raw_path, img_path = find_game_steam_settings(game) if game else (None, None)
         gse_ach_path = gse_base_path / app_id / "achievements.json"
         playtime_path = gse_base_path / app_id / "playtime.txt"
 
@@ -480,21 +516,30 @@ def build_achievements(incremental=False, console_override=None):
     )
 
     # -------------------------------------------------------------
-    # 4. Build HTML pages from Local Store (LocAchiev_Data)
+    # 4. Build HTML pages for every managed game in the store
     # -------------------------------------------------------------
+    # The store decides what gets built. A directory holding metadata.json and
+    # progress.json is a managed game; no status value is consulted anywhere.
+    store_records = scan_store_records(local_store_root)
+    managed_games = [r for r in store_records if r.get("managed")]
+    console.print(
+        f" [bold green][OK][/bold green] Store reports [bold yellow]{len(managed_games)}[/bold yellow] managed game(s)."
+    )
+
     processed = 0
     unchanged = 0
     skipped = 0
 
-    if eligible_games:
+    if managed_games:
         console.print("\n[bold cyan][4/6] Building achievement pages from LocAchiev_Data...[/bold cyan]")
-        for game in eligible_games:
-            game_name = game.get("name", "Unknown Game")
-            app_id = str(game.get("appid"))
+        for store_record in managed_games:
+            app_id = store_record["appid"]
+            game = _find_game_record(games, app_id)
+            game_name = store_record.get("name") or game.get("name") or f"AppID {app_id}"
             console.print(f"\n [bold yellow]--- Processing: {game_name} (AppID: {app_id}) ---[/bold yellow]")
 
             progress_data, schema_data, store_icons_dir, _ = load_game_from_store(local_store_root, app_id)
-            raw_path, fallback_img_path = find_game_steam_settings(game)
+            raw_path, fallback_img_path = find_game_steam_settings(game) if game else (None, None)
 
             if not isinstance(progress_data, dict) or len(progress_data) == 0:
                 console.print(f"  [bold red][ERROR][/bold red] Stored progress.json not found for: {game_name} (AppID: {app_id})")
@@ -516,8 +561,7 @@ def build_achievements(incremental=False, console_override=None):
 
             img_path = store_icons_dir if (store_icons_dir and store_icons_dir.exists() and any(store_icons_dir.iterdir())) else fallback_img_path
 
-            safe_name = re.sub(r'[^a-zA-Z0-9]', '_', game_name)
-            html_filename = f"{safe_name}.html"
+            html_filename = _html_file_for(game, store_record, game_name)
             out_file = output_dir / html_filename
             page_signature = None
 
@@ -575,9 +619,10 @@ def build_achievements(incremental=False, console_override=None):
                     f.write(output_html)
                 console.print(f"  [bold green][SUCCESS][/bold green] Built page: {out_file.name}")
 
-                # Update status in database
-                game["status"] = "done"
-                game["html_file"] = html_filename
+                # games.json keeps the page name for compatibility. Its status field
+                # is advisory and is no longer written by the build.
+                if game:
+                    game["html_file"] = html_filename
                 processed += 1
 
                 if incremental:
@@ -587,7 +632,7 @@ def build_achievements(incremental=False, console_override=None):
                 console.print(f"  [bold red][ERROR][/bold red] Failed writing output file: {e}")
                 skipped += 1
     else:
-        console.print("\n[bold cyan][4/6] No PREPARED/DONE games to build HTML pages for.[/bold cyan]")
+        console.print("\n[bold cyan][4/6] No managed games in the store to build HTML pages for.[/bold cyan]")
 
     if incremental and build_state_changed:
         _save_build_state(build_state_file, build_state)
@@ -601,15 +646,17 @@ def build_achievements(incremental=False, console_override=None):
     downloaded_covers = 0
     already_cached = 0
 
-    for game in games.values():
-        if game.get("status") == "done" and game.get("header_image"):
-            cover_path, was_downloaded = ensure_game_cover_in_output_done(output_done_dir, game)
-            if cover_path:
-                game["cover_local"] = cover_path
-                if was_downloaded:
-                    downloaded_covers += 1
-                else:
-                    already_cached += 1
+    for store_record in managed_games:
+        game = _find_game_record(games, store_record["appid"])
+        if not game or not game.get("header_image"):
+            continue
+        cover_path, was_downloaded = ensure_game_cover_in_output_done(output_done_dir, game)
+        if cover_path:
+            game["cover_local"] = cover_path
+            if was_downloaded:
+                downloaded_covers += 1
+            else:
+                already_cached += 1
 
     if downloaded_covers > 0:
         console.print(f" [bold green][OK][/bold green] Downloaded {downloaded_covers} new cover(s) to '_OUTPUT_DONE/<game>/cover/'.")
@@ -632,11 +679,11 @@ def build_achievements(incremental=False, console_override=None):
     # -------------------------------------------------------------
     console.print("\n[bold cyan][6/6] Publishing index.html with Sketch Layout UI...[/bold cyan]")
     existing_pages = list(output_dir.glob("*.html")) if output_dir.exists() else []
-    if index_file.exists() and existing_pages and not eligible_games:
-        # Nothing in games.json is prepared/done, so every card would be rebuilt from
-        # partial data and lose its title, cover and progress. Keep the committed page.
+    if index_file.exists() and existing_pages and not managed_games:
+        # The store holds no managed game, so every card would be rebuilt from partial
+        # data and lose its title, cover and progress. Keep the committed page.
         console.print(
-            " [bold yellow][SKIP][/bold yellow] games.json has no PREPARED/DONE games; "
+            " [bold yellow][SKIP][/bold yellow] The store has no managed games; "
             "keeping the existing index.html instead of republishing it from partial data."
         )
     elif index_file.exists():
@@ -1105,7 +1152,8 @@ function filterGames() {{
     )
 
     return {
-        "eligible_games": len(eligible_games),
+        "eligible_games": len(managed_games),
+        "managed_games": len(managed_games),
         "store_created": stored_created,
         "store_updated": stored_updated,
         "pages_written": processed,

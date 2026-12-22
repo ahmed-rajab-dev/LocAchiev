@@ -96,6 +96,76 @@ def reset_web_testing_environment(games_json_file, hof_dir):
         )
 
 
+def revert_recorded_deployment(deployment, clean_steam_settings):
+    """
+    Reverts exactly the paths a prepare_games.py run recorded.
+
+    Returns (restored, removed, cleaned_folders, settings_deleted). Nothing here reads
+    a status value or guesses where files went: the record names the deployed binary,
+    its backup directory and the files the run created.
+    """
+    restored = 0
+    removed = 0
+    cleaned_folders = 0
+    settings_deleted = 0
+
+    for binary in deployment.get("binaries") or []:
+        target = Path(str(binary.get("path") or ""))
+        if not target.name:
+            continue
+        parent = target.parent
+        api_old_dir = parent / "api_old"
+        api_new_dir = parent / "api_new"
+        backup_file = api_old_dir / target.name
+
+        if target.exists():
+            try:
+                target.unlink()
+                removed += 1
+                console.print(f"    [bold red][REMOVED DEPLOYED][/bold red] {target}")
+            except Exception as e:
+                console.print(f"    [bold red][ERROR REMOVING][/bold red] {target}: {e}")
+
+        if backup_file.exists():
+            try:
+                shutil.copy2(backup_file, target)
+                restored += 1
+                console.print(f"    [bold green][RESTORED ORIGINAL][/bold green] {target.name} -> {parent}")
+            except Exception as e:
+                console.print(f"    [bold red][ERROR RESTORING][/bold red] {target.name}: {e}")
+
+        for backup_dir in (api_new_dir, api_old_dir):
+            if backup_dir.is_dir():
+                try:
+                    shutil.rmtree(backup_dir)
+                    cleaned_folders += 1
+                    console.print(f"    [dim][CLEANED] Deleted folder: {backup_dir.name}[/dim]")
+                except Exception as e:
+                    console.print(f"    [yellow][WARN] Could not delete {backup_dir.name} folder: {e}[/yellow]")
+
+    for created in deployment.get("created_files") or []:
+        created_path = Path(str(created))
+        if created_path.is_file():
+            try:
+                created_path.unlink()
+                removed += 1
+                console.print(f"    [bold red][REMOVED CREATED][/bold red] {created_path}")
+            except Exception as e:
+                console.print(f"    [bold red][ERROR REMOVING][/bold red] {created_path}: {e}")
+
+    if clean_steam_settings:
+        settings_dir = Path(str(deployment.get("steam_settings") or ""))
+        if settings_dir.name == "steam_settings" and settings_dir.is_dir():
+            try:
+                shutil.rmtree(settings_dir)
+                settings_deleted += 1
+                console.print(f"    [bold red][DELETED SETTINGS][/bold red] Removed 'steam_settings' from: {settings_dir.parent}")
+            except Exception as e:
+                console.print(f"    [bold red][ERROR][/bold red] Failed removing 'steam_settings': {e}")
+
+    return restored, removed, cleaned_folders, settings_deleted
+
+
 def revert_game_modifications(games_json_file):
     """
     Option 2: Reverts game installation directories back to their original state:
@@ -120,14 +190,15 @@ def revert_game_modifications(games_json_file):
     with open(games_json_file, "r", encoding="utf-8-sig") as f:
         games = json.load(f)
 
-    # 1. Find prepared and done games
+    # 1. Find games that were deployed. The status field is advisory now, so a game
+    # holding a deployment record is listed even when its status says otherwise.
     prepared_games = [
         g for g in games.values()
-        if g.get("status") in ["prepared", "done"]
+        if g.get("status") in ["prepared", "done"] or isinstance(g.get("deployment"), dict)
     ]
 
     if not prepared_games:
-        console.print("\n[yellow][INFO] No 'prepared' or 'done' games found in database.[/yellow]")
+        console.print("\n[yellow][INFO] No deployed games found in database.[/yellow]")
         return False
 
     # Display game selection table (matching prepare_games.py style)
@@ -215,11 +286,28 @@ def revert_game_modifications(games_json_file):
 
     for game in selected_games:
         game_name = game.get("name", "Unknown Game")
-        raw_path = game.get("raw_path")
-        game_root = find_game_root_directory(raw_path)
 
         console.print("\n" + "[dim]------------------------------------------------------------[/dim]")
         console.print(f"[bold cyan][REVERTING][/bold cyan] [bold white]{game_name}[/bold white]")
+
+        if isinstance(game.get("deployment"), dict) and game["deployment"]:
+            restored, removed, cleaned, settings_deleted = revert_recorded_deployment(
+                game["deployment"], clean_steam_settings
+            )
+            total_restored_files += restored
+            total_removed_files += removed
+            total_cleaned_folders += cleaned
+            total_removed_settings += settings_deleted
+            game.pop("deployment", None)
+            game["status"] = "active"
+            console.print(
+                f" [bold green][COMPLETE][/bold green] Restored: {restored} file(s) | "
+                f"Removed: {removed} file(s) | Status reset to [bold cyan]ACTIVE[/bold cyan]."
+            )
+            continue
+
+        raw_path = game.get("raw_path")
+        game_root = find_game_root_directory(raw_path)
         console.print(f" [dim]Target Directory: {game_root}[/dim]")
 
         if not game_root or not game_root.exists():
@@ -389,6 +477,7 @@ def main_menu():
     console.print("      [dim]• Empties 'Hall of Fame' directory[/dim]")
     console.print("      [dim]• Restores all 'done' games back to 'prepared' status in database[/dim]\n")
     console.print("  [bold cyan][2][/bold cyan] [bold white]Revert Game Folders to Clean State[/bold white]")
+    console.print("      [dim]• Reverts the paths each prepare run recorded in games.json[/dim]")
     console.print("      [dim]• Removes deployed emulator DLLs from game folders[/dim]")
     console.print("      [dim]• Restores original backed-up game DLLs from 'api_old'[/dim]")
     console.print("      [dim]• Deletes 'api_new' and 'api_old' folders[/dim]")
