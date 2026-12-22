@@ -47,7 +47,8 @@
       "Indie",
       "RPG"
     ],
-    "release_date": "16 Sep, 2021"
+    "release_date": "16 Sep, 2021",
+    "cover_local": "gbe_settings_generator/_OUTPUT_DONE/Eastward/cover/cover.jpg"
   },
   "pending_Moonscars": {
     "name": "Moonscars",
@@ -107,7 +108,8 @@
       "RPG",
       "Simulation"
     ],
-    "release_date": "26 Feb, 2016"
+    "release_date": "26 Feb, 2016",
+    "cover_local": "gbe_settings_generator/_OUTPUT_DONE/stardew valley/cover/cover.jpg"
   },
   "282070": {
     "name": "This War of Mine",
@@ -125,7 +127,8 @@
       "Indie",
       "Simulation"
     ],
-    "release_date": "14 Nov, 2014"
+    "release_date": "14 Nov, 2014",
+    "cover_local": "gbe_settings_generator/_OUTPUT_DONE/This War of Mine/cover/cover.jpg"
   },
   "pending_WorldBox": {
     "name": "WorldBox",
