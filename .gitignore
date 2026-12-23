@@ -6,15 +6,13 @@
 
 # internal
 /versions
-
-# Steam credentials written by the GBE generator in token mode (-tok).
-# Never commit this file; see APPLY.md for the rotation and history purge.
 gbe_settings_generator/refresh_tokens.json
 /for-ai.md
 **/_OUTPUT/*
 !**/_OUTPUT/.gitkeep
 **/_OUTPUT_DONE/*
 !**/_OUTPUT_DONE/.gitkeep
+Hall of Fame/*
 
 # others
 /.vscode
