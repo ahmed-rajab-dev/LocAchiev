@@ -94,7 +94,7 @@ Any AI agent interacting with this repository **MUST** adhere strictly to the fo
 ## 4. File-by-File Breakdown & Internal Mechanics
 
 ### `games.json` (Central Database)
-The single source of truth for the entire application.
+The metadata and deployment ledger for the application. It is not the source of truth for what gets built: the achievement store decides that, and `games.json` is a lookup for titles, genres and cover URLs.
 - **Key Schema Properties**:
   - `appid` (int/str): Steam AppID.
   - `name` (str): Clean game title.
@@ -116,12 +116,13 @@ The single source of truth for the entire application.
 ### `scan_games.py` (Library Discovery)
 - **Role**: Discovers installed games in a user-provided root directory (e.g. `F:\1.games`), detects architecture, validates AppIDs, and queries Steam API.
 - **Logic**:
-  1. Iterates subfolders in the target directory.
-  2. Detects Unity engine presence by checking for `*_Data` directories.
-  3. Walks the directory tree to find `steam_api64.dll` or `steam_api.dll`, determining architecture (`64` vs `86`). Sets `raw_path` to the folder containing the DLL.
-  4. Scans for configuration files (`steam_appid.txt`, `steam_api.ini`, `steam_emu.ini`) using regex to extract local AppID.
-  5. Hits the Steam Store API (`store.steampowered.com/api/appdetails?appids=<AppID>`) to fetch public metadata (genres, cover URL, total achievement count).
-  6. Writes new entries to `games.json`. If AppID is valid, sets status to `active`; otherwise `scanned`.
+  1. Iterates subfolders in the target directory, skipping any folder whose name or `folder_name` is already in `games.json`.
+  2. Resolves the effective root with `resolve_execution_root()` (unwraps single-game wrapper folders) and detects Unity engine presence by checking for `*_Data` directories.
+  3. Walks the directory tree to find `steam_api64.dll` or `steam_api.dll`, determining architecture (`64` vs `86`). The walk stops once a 64-bit DLL is found, so 64-bit wins when both exist. Sets `raw_path` to the folder containing the DLL.
+  4. Scans for configuration files (`steam_appid.txt`, `steam_api.ini`, `steam_emu.ini`) using regex and only accepts the AppID when every detected value agrees; conflicts log `[APPID-MISMATCH]`.
+  5. Validates the AppID with `validate_appid()`: placeholder IDs (`480` = Spacewar), AppIDs the Store API reports as unknown, and AppIDs whose Steam name shares no word with the folder name are rejected and recorded without an AppID. An offline scan (API unreachable) is never rejected.
+  6. Hits the Steam Store API (`store.steampowered.com/api/appdetails?appids=<AppID>`) to fetch public metadata (genres, cover URL, total achievement count).
+  7. Writes new entries to `games.json`. If the AppID is valid, status is `active`; otherwise `scanned` under a `pending_<sanitized_name>` key. A key already claimed by another folder logs `[APPID-DUPLICATE]` and keeps the first record. The run summary reports added, enriched, mismatch, rejected, duplicate, skipped and DLL-not-found counts.
 
 ---
 
@@ -142,24 +143,26 @@ The single source of truth for the entire application.
     2. `api_old` (Backup): If `api_old` already exists, skip (`[SKIP]`) to protect the authentic backup. Otherwise, if current DLL is not the emulator binary size, copy it to `api_old/`.
     3. `steam_api(64).dll` (Deploy): If target DLL matches emulator binary size, skip (`[SKIP]`). Otherwise deploy.
     4. `api_new` (Tracking): If `api_new` already contains a matching binary, skip (`[SKIP]`). Otherwise place a copy inside `api_new/`.
-  - **Finalize**: Archives generator output to `_OUTPUT_DONE/<SafeGameName>`, writes the `deployment` record of the paths it actually placed on disk, and updates status to `prepared` (advisory).
-  - **Approved Next Evolution (Option 4 Hybrid Spec)**: Upgrades `prepare_games.py` to use `_DEFAULT/0/` `regular` DLLs (`emu-win-release/release/regular/`), auto-generate `steam_interfaces.txt` via `generate_interface/`, place `steam_appid.txt` both in `steam_settings/` and beside the game executable, deploy `steam_settings/` beside the executable only, conditionally deploy `steamclient(64).dll` / `GameOverlayRenderer(64).dll` (only when `steamclient(64).dll` already exists) and `Steam.dll` (only when `steam.dll` exists), treat pre-cracked/ColdClient files as legacy backups, default to 64-bit when both exist, and use Hybrid Option 4 target discovery (pending candidate-list approval).
+  - **Candidate List**: every record with an `appid` and no `deployment` record. `status` is not consulted, so a reverted game (record removed) is offered again and a deployed game is not offered twice.
+  - **Finalize**: Archives generator output to `_OUTPUT_DONE/<SafeGameName>`, writes the `deployment` record (`deployed_at`, `config_source`, `game_root`, `exe_dir`, `engine`, `steam_settings`, `binaries`, `created_files`, filtered to paths that exist after the run), and updates status to `prepared` (advisory).
+  - **Hybrid Option 4 (implemented)**: uses `_DEFAULT/0/` `regular` DLLs (`emu-win-release/release/regular/`), generates `steam_interfaces.txt` via `generate_interface/` from the cleanest original DLL, places `steam_appid.txt` both in `steam_settings/` and beside the game executable, deploys `steam_settings/` at `exe_dir` only, conditionally deploys `steamclient(64).dll` / `GameOverlayRenderer(64).dll` (only when `steamclient(64).dll` already exists) and `Steam.dll` (only when `steam.dll` exists, in `steam_old` mode), treats pre-cracked/ColdClient files as legacy backups, and defaults to 64-bit when both architectures exist (`[NOTICE]`). The phase is labelled `[3/4]` in the console output.
 
 ---
 
 ### `build.py` (Web Publisher & Compiler)
 - **Role**: Compiles unlocked achievements into standalone HTML pages and publishes the central dashboard.
 - **Critical Mechanics**:
-  - **Base64 Asset Inlining**: Reads icons from `steam_settings/img/*` and encodes them into Base64 Data URIs (`data:image/png;base64,...`). Injects them into `template.html` (`/*ICON_MAP_PLACEHOLDER*/`). Resulting files inside `Hall of Fame/<Game>.html` are 100% self-contained and work completely offline.
+  - **Base64 Asset Inlining**: Reads icons from `LocAchiev_Data/Achievements/<AppID>/icons/` (falling back to the game's `steam_settings/img/*` when the store has none) and encodes them into Base64 Data URIs (`data:image/png;base64,...`). Injects them into `template.html` (`/*ICON_MAP_PLACEHOLDER*/`). Resulting files inside `Hall of Fame/<Game>.html` are 100% self-contained and work completely offline.
+  - **Script-Safe JSON**: `_json_for_script()` escapes `</` to `<\/` before embedding, so a Steam description containing `</script>` cannot close the script element.
   - **`find_game_steam_settings(game)` Resolver**:
     - Resolves where `steam_settings/achievements.json` lives:
       1. Directly in `raw_path/steam_settings`.
-      2. Traverses parent directories up to game root (crucial for Unity games where `raw_path` points to `Plugins/` but `steam_settings` is in the root).
-      3. Fallback to `gbe_settings_generator/_OUTPUT_DONE/<SafeName>/steam_settings`.
+      2. Traverses parent directories up to game root (crucial for Unity games where `raw_path` points to `Plugins/` but `steam_settings` is in the root), capped at 8 levels and stopped at `1.games` / `games` / `steamapps` / `common`.
+      3. Fallback to `gbe_settings_generator/_OUTPUT_DONE/<SafeName>/steam_settings`, then `_OUTPUT/<AppID>/steam_settings`.
   - **GSE Save Ingestion**:
-    - Reads `%APPDATA%\Roaming\GSE Saves\<AppID>\achievements.json`.
+    - Reads `%APPDATA%\Roaming\GSE Saves\<AppID>\achievements.json` into the store; the page itself is built from the store's `progress.json` and `schema.json`.
     - Unlocked achievements are marked with `earned: true` or `earned_time > 0`.
-    - Injects save progress into `/*JSON_DATA_PLACEHOLDER*/` and raw schema into `/*RAW_DATA_PLACEHOLDER*/`.
+    - Injects stored progress into `/*JSON_DATA_PLACEHOLDER*/` and the stored schema into `/*RAW_DATA_PLACEHOLDER*/`. A missing `schema.json` falls back to the live `steam_settings/achievements.json`, and a game without either is reported and skipped.
   - **Cover Image Caching**:
     - Downloads game cover headers once and stores them in `gbe_settings_generator/_OUTPUT_DONE/<Game>/cover/cover.jpg`.
     - Subsequent builds read directly from disk with zero network requests.
@@ -238,17 +241,18 @@ LocAchievs/
 ├── start_watcher_hidden.vbs       # Hidden pythonw launcher for the continuous watcher
 ├── stop_watcher.bat               # Stops the continuous watcher by PID
 ├── reset.py                       # Safe uninstaller & rollback tool
+├── achievement_store.py           # Persistent dual-path store & sync engine
+├── game_path_utils.py             # Shared root / engine / PE helpers
 ├── template.html                  # Injected HTML achievement template
 ├── index.html                     # Generated library dashboard (Sketch UI)
 ├── archive/                       # Archived older binaries (e.g., archive/older dlls/)
 ├── documentation/                 # Technical engineering documentation
 ├── emu_companions/                # Conditional companion & legacy DLLs (steamclient, GameOverlayRenderer, Steam.dll)
 ├── generate_interface/            # generate_interfaces.exe & generate_interfaces64.exe
-├── Hall of Fame/                  # Generated standalone single-file game pages
-│   ├── Cuphead.html
-│   ├── Dead_Cells.html
-│   └── ...
-├── AGENTS.md                      # This handover document (gitignored)
+├── tests/                         # QA and regression scripts
+├── LocAchievs_FakeGame_TestKit/   # Fake game and watcher test harness
+├── Hall of Fame/                  # Generated single-file game pages (gitignored)
+├── AGENTS.md                      # This handover document (tracked)
 └── gbe_settings_generator/        # Goldberg settings generator subsystem
     ├── generate_emu_config.exe
     ├── _DEFAULT/                  # Regular GBE DLLs & base steam_settings INI templates

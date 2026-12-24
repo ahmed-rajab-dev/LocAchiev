@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unified UI Kit — Dark Theme (Arctic)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* =========================================================================
+       1. ARCTIC DARK THEME TOKENS (Extracted from 3(3).html - Page 1)
+       High-contrast dry matte editorial palette (WCAG AAA body / AA+ secondary)
+    ========================================================================= */
+    .ui-theme-arctic {
+      --bg: #131921;
+      --surface: #1B232E;
+      --surface-subtle: #161D26;
+      --code-bg: #10151C;
+      --border: #2D3A4A;
+      --border-strong: #3D4E63;
+      --ink: #F0ECE4;
+      --muted: #B7C1CC;
+      --accent: #D48E6A;
+      --accent-hover: #DF9E7D;
+      --accent-soft: rgba(212, 142, 106, 0.14);
+      --accent-btn-ink: #11161D;
+      --code-ink: #E8E4DC;
+      --code-kw: #D48E6A;
+      --code-cmt: #8FA0B2;
+      --code-val: #C9B896;
+
+      /* Harmonized Semantic Status Tokens (Dry Matte) */
+      --success: #79B48B;
+      --success-soft: rgba(121, 180, 139, 0.14);
+      --warning: #D4AE6A;
+      --warning-soft: rgba(212, 174, 106, 0.14);
+      --danger: #D97B7B;
+      --danger-soft: rgba(217, 123, 123, 0.14);
+      --info: #7DA7CC;
+      --info-soft: rgba(125, 167, 204, 0.14);
+
+      --hatch-bg: repeating-linear-gradient(
+        -45deg,
+        rgba(183, 193, 204, 0.08),
+        rgba(183, 193, 204, 0.08) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+
+      --font-sans: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+      --font-serif: 'Amiri', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+
+    .font-serif-ed { font-family: var(--font-serif); }
+    .font-mono-ed { font-family: var(--font-mono); }
+    .ltr-term {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      font-weight: 500;
+    }
+
+    .u-bg { background-color: var(--bg); }
+    .u-surface { background-color: var(--surface); border: 1px solid var(--border); }
+    .u-surface-subtle { background-color: var(--surface-subtle); border: 1px solid var(--border); }
+    .u-hatch { background: var(--hatch-bg); }
+    .u-border { border-color: var(--border); }
+    .u-text { color: var(--ink); }
+    .u-muted { color: var(--muted); }
+    .u-accent { color: var(--accent); }
+
+    .u-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border-radius: 3px;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .u-btn:hover:not(:disabled) { border-color: var(--ink); background-color: rgba(240, 236, 228, 0.04); }
+    .u-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .u-btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-btn-ink);
+      font-weight: 600;
+    }
+    .u-btn-primary:hover:not(:disabled) { background-color: var(--accent-hover); border-color: var(--accent-hover); }
+    .u-btn-soft {
+      background-color: var(--accent-soft);
+      border-color: transparent;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .u-btn-soft:hover:not(:disabled) { border-color: var(--accent); }
+    .u-btn-ghost { border-color: transparent; color: var(--muted); }
+    .u-btn-ghost:hover:not(:disabled) { color: var(--ink); background-color: var(--surface-subtle); border-color: transparent; }
+    .u-btn-danger {
+      background-color: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    .u-btn-danger:hover:not(:disabled) { background-color: var(--danger); color: #11161D; }
+
+    .u-input {
+      width: 100%;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--ink);
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      font-family: var(--font-sans);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      outline: none;
+    }
+    .u-input::placeholder { color: rgba(183, 193, 204, 0.5); }
+    .u-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .u-input:disabled { opacity: 0.5; cursor: not-allowed; background-color: var(--surface-subtle); }
+    .u-input-error { border-color: var(--danger) !important; }
+    .u-input-success { border-color: var(--success) !important; }
+
+    .u-check, .u-radio { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
+
+    .u-switch { position: relative; display: inline-block; width: 40px; height: 22px; flex-shrink: 0; }
+    .u-switch input { opacity: 0; width: 0; height: 0; }
+    .u-switch-slider {
+      position: absolute; inset: 0; background-color: var(--bg);
+      border: 1px solid var(--border-strong); border-radius: 999px; cursor: pointer; transition: 0.2s;
+    }
+    .u-switch-slider::before {
+      content: ""; position: absolute; height: 14px; width: 14px; right: 3px; bottom: 3px;
+      background-color: var(--muted); border-radius: 50%; transition: 0.2s;
+    }
+    .u-switch input:checked + .u-switch-slider { background-color: var(--accent-soft); border-color: var(--accent); }
+    .u-switch input:checked + .u-switch-slider::before { transform: translateX(-18px); background-color: var(--accent); }
+
+    .u-code-shell { background-color: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+    .syn-kw { color: var(--code-kw); font-weight: 500; }
+    .syn-cmt { color: var(--code-cmt); font-style: italic; }
+    .syn-val { color: var(--code-val); }
+
+    .u-margin-note { padding-inline-start: 1.15rem; border-inline-start: 2px solid var(--accent); }
+
+    .u-tooltip-wrap { position: relative; display: inline-flex; }
+    .u-tooltip-box {
+      visibility: hidden; opacity: 0; position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+      background-color: var(--code-bg); color: var(--ink); border: 1px solid var(--border-strong);
+      padding: 0.3rem 0.6rem; border-radius: 3px; font-size: 0.75rem; white-space: nowrap; z-index: 60; transition: opacity 0.15s ease; pointer-events: none;
+    }
+    .u-tooltip-wrap:hover .u-tooltip-box { visibility: visible; opacity: 1; }
+
+    @keyframes pulseSoft { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.25; } }
+    .u-skeleton { background-color: var(--border); border-radius: 3px; animation: pulseSoft 1.6s ease-in-out infinite; }
+  </style>
+</head>
+<body class="ui-theme-arctic min-h-screen antialiased">
+  <div class="fixed top-0 left-0 right-0 h-[2.5px] z-50 pointer-events-none">
+    <div id="scroll-progress" class="h-full w-0 transition-all duration-75" style="background-color: var(--accent);"></div>
+  </div>
+
+  <header class="sticky top-0 z-40 border-b u-border" style="background-color: rgba(19, 25, 33, 0.94); backdrop-filter: blur(8px);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-7 h-7 rounded-[3px] flex items-center justify-center font-mono-ed text-xs font-bold" style="background-color: var(--accent); color: var(--accent-btn-ink);">UI</div>
+        <div>
+          <span class="font-bold text-sm tracking-tight">النظام الموحد — Arctic Dark</span>
+          <span class="hidden sm:inline-block text-xs u-muted mr-2 font-mono-ed">v1.0</span>
+        </div>
+      </div>
+      <nav class="hidden lg:flex items-center gap-5 text-xs u-muted">
+        <a href="#tokens" class="hover:text-[var(--ink)] transition-colors">الألوان والخطوط</a>
+        <a href="#navigation" class="hover:text-[var(--ink)] transition-colors">التنقل</a>
+        <a href="#buttons" class="hover:text-[var(--ink)] transition-colors">الأزرار</a>
+        <a href="#forms" class="hover:text-[var(--ink)] transition-colors">النماذج</a>
+        <a href="#data" class="hover:text-[var(--ink)] transition-colors">البيانات والجداول</a>
+        <a href="#feedback" class="hover:text-[var(--ink)] transition-colors">التنبيهات والنوافذ</a>
+        <a href="#charts" class="hover:text-[var(--ink)] transition-colors">الرسوم</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <button onclick="openCommandModal()" class="u-btn px-2.5 py-1.5 text-xs u-muted">
+          <span>بحث سريع</span>
+          <kbd class="font-mono-ed text-[11px] px-1.5 py-0.5 rounded border u-border" style="background-color: var(--surface-subtle);">Ctrl+K</kbd>
+        </button>
+        <button onclick="spawnToast('info', 'تم نسخ متغيرات الثيم الداكن (Arctic) بنجاح')" class="u-btn u-btn-primary px-3 py-1.5 text-xs">نسخ CSS Tokens</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-8 items-start">
+    <aside class="hidden lg:block sticky top-20 u-surface rounded-[4px] p-4 space-y-5">
+      <div>
+        <div class="font-mono-ed text-[11px] u-accent mb-2 tracking-wider">01 // FOUNDATION</div>
+        <ul class="space-y-1 text-xs">
+          <li><a href="#tokens" class="flex items-center justify-between px-2.5 py-1.5 rounded-[3px] font-medium" style="background-color: var(--accent-soft); color: var(--accent);"><span>الألوان والمتغيرات</span><span class="font-mono-ed">14</span></a></li>
+          <li><a href="#typography" class="flex items-center justify-between px-2.5 py-1.5 rounded-[3px] u-muted hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]"><span>الطباعة والنصوص</span><span class="font-mono-ed">8</span></a></li>
+        </ul>
+      </div>
+      <div class="border-t u-border pt-4">
+        <div class="font-mono-ed text-[11px] u-accent mb-2 tracking-wider">02 // COMPONENTS</div>
+        <ul class="space-y-1 text-xs">
+          <li><a href="#navigation" class="block px-2.5 py-1.5 rounded-[3px] u-muted hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]">التنقل والتبويبات</a></li>
+          <li><a href="#buttons" class="block px-2.5 py-1.5 rounded-[3px] u-muted hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]">الأزرار والإجراءات</a></li>
+          <li><a href="#forms" class="block px-2.5 py-1.5 rounded-[3px] u-muted hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]">النماذج وحقول الإدخال</a></li>
+          <li><a href="#data" class="block px-2.5 py-1.5 rounded-[3px] u-muted hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]">البطاقات والجداول</a></li>
+          <li><a href="#feedback" class="block px-2.5 py-1.5 rounded-[3px] u-muted hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]">التنبيهات والنوافذ</a></li>
+          <li><a href="#charts" class="block px-2.5 py-1.5 rounded-[3px] u-muted hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]">الرسوم البيانية</a></li>
+        </ul>
+      </div>
+      <div class="border-t u-border pt-4">
+        <div class="p-3 rounded-[3px] u-hatch border u-border text-xs space-y-1.5">
+          <div class="font-semibold">ثيم Arctic الداكن</div>
+          <p class="u-muted leading-relaxed">مستوحى من الصفحة الأولى في <span class="ltr-term">3(3).html</span> بتباين عالٍ مريح للعين.</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="space-y-14 min-w-0">
+      <section class="pb-8 border-b u-border grid grid-cols-1 md:grid-cols-[1.5fr_1fr] gap-8 items-start">
+        <div>
+          <span class="font-mono-ed text-xs u-accent block mb-2">DESIGN SYSTEM // ARCTIC DARK</span>
+          <h1 class="font-serif-ed text-3xl sm:text-4xl font-bold leading-snug mb-3">واجهة النظام الموحدة — الثيم الداكن (Arctic)</h1>
+          <p class="u-muted text-base leading-relaxed max-w-2xl">
+            مكتبة مكونات شاملة ومكتفية ذاتياً مبنية على لوحة الألوان <span class="ltr-term">Arctic (#131921 / #D48E6A)</span> ذات التباين العالي والطابع التحريري الهادئ، لتكون المرجع الأساسي لأي مشروع مستقبلي.
+          </p>
+        </div>
+        <div class="u-surface rounded-[4px] p-4 space-y-2.5 text-xs">
+          <div class="font-mono-ed u-accent text-[11px] tracking-wider">PALETTE SUMMARY</div>
+          <div class="flex items-center justify-between py-1 border-b u-border"><span class="u-muted">Background</span><span class="font-mono-ed flex items-center gap-2">#131921 <i class="w-3.5 h-3.5 rounded-[2px] inline-block border u-border" style="background:#131921"></i></span></div>
+          <div class="flex items-center justify-between py-1 border-b u-border"><span class="u-muted">Surface</span><span class="font-mono-ed flex items-center gap-2">#1B232E <i class="w-3.5 h-3.5 rounded-[2px] inline-block border u-border" style="background:#1B232E"></i></span></div>
+          <div class="flex items-center justify-between py-1 border-b u-border"><span class="u-muted">Ink / Text</span><span class="font-mono-ed flex items-center gap-2">#F0ECE4 <i class="w-3.5 h-3.5 rounded-[2px] inline-block border u-border" style="background:#F0ECE4"></i></span></div>
+          <div class="flex items-center justify-between py-1"><span class="u-muted">Accent</span><span class="font-mono-ed flex items-center gap-2">#D48E6A <i class="w-3.5 h-3.5 rounded-[2px] inline-block border u-border" style="background:#D48E6A"></i></span></div>
+        </div>
+      </section>
+
+      <section id="tokens" class="space-y-5">
+        <div><span class="font-mono-ed text-xs u-accent">01 // DESIGN TOKENS</span><h2 class="font-serif-ed text-2xl font-bold mt-1">الألوان والأسطح الأساسية</h2></div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
+          <div class="u-surface rounded-[4px] p-3 space-y-2"><div class="h-12 rounded-[3px] border u-border" style="background-color: var(--bg);"></div><div class="text-xs font-semibold">Background</div><div class="font-mono-ed text-[11px] u-muted">--bg · #131921</div></div>
+          <div class="u-surface rounded-[4px] p-3 space-y-2"><div class="h-12 rounded-[3px] border u-border" style="background-color: var(--surface);"></div><div class="text-xs font-semibold">Surface</div><div class="font-mono-ed text-[11px] u-muted">--surface · #1B232E</div></div>
+          <div class="u-surface rounded-[4px] p-3 space-y-2"><div class="h-12 rounded-[3px] border u-border" style="background-color: var(--surface-subtle);"></div><div class="text-xs font-semibold">Surface Subtle</div><div class="font-mono-ed text-[11px] u-muted">#161D26</div></div>
+          <div class="u-surface rounded-[4px] p-3 space-y-2"><div class="h-12 rounded-[3px] border u-border" style="background-color: var(--code-bg);"></div><div class="text-xs font-semibold">Code BG</div><div class="font-mono-ed text-[11px] u-muted">#10151C</div></div>
+          <div class="u-surface rounded-[4px] p-3 space-y-2"><div class="h-12 rounded-[3px] border u-border" style="background-color: var(--accent);"></div><div class="text-xs font-semibold">Accent</div><div class="font-mono-ed text-[11px] u-muted">--accent · #D48E6A</div></div>
+          <div class="u-surface rounded-[4px] p-3 space-y-2"><div class="h-12 rounded-[3px] border u-border" style="background-color: var(--ink);"></div><div class="text-xs font-semibold">Ink (Primary)</div><div class="font-mono-ed text-[11px] u-muted">--ink · #F0ECE4</div></div>
+          <div class="u-surface rounded-[4px] p-3 space-y-2"><div class="h-12 rounded-[3px] border u-border" style="background-color: var(--muted);"></div><div class="text-xs font-semibold">Muted Text</div><div class="font-mono-ed text-[11px] u-muted">--muted · #B7C1CC</div></div>
+          <div class="u-surface rounded-[4px] p-3 space-y-2"><div class="h-12 rounded-[3px] border u-border" style="background-color: var(--success);"></div><div class="text-xs font-semibold">Success</div><div class="font-mono-ed text-[11px] u-muted">#79B48B</div></div>
+          <div class="u-surface rounded-[4px] p-3 space-y-2"><div class="h-12 rounded-[3px] border u-border" style="background-color: var(--warning);"></div><div class="text-xs font-semibold">Warning</div><div class="font-mono-ed text-[11px] u-muted">#D4AE6A</div></div>
+          <div class="u-surface rounded-[4px] p-3 space-y-2"><div class="h-12 rounded-[3px] border u-border" style="background-color: var(--danger);"></div><div class="text-xs font-semibold">Danger</div><div class="font-mono-ed text-[11px] u-muted">#D97B7B</div></div>
+        </div>
+      </section>
+
+      <section id="typography" class="space-y-5">
+        <div><span class="font-mono-ed text-xs u-accent">02 // TYPOGRAPHY</span><h2 class="font-serif-ed text-2xl font-bold mt-1">التسلسل الطباعي والنصوص</h2></div>
+        <div class="u-surface rounded-[4px] p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-3">
+            <div class="font-mono-ed text-xs u-muted">Headings (Amiri / Serif)</div>
+            <h1 class="font-serif-ed text-3xl font-bold">عنوان رئيسي كبير — H1</h1>
+            <h2 class="font-serif-ed text-2xl font-bold">عنوان قسم فرعي — H2</h2>
+            <h3 class="font-serif-ed text-xl font-bold">عنوان بطاقة أو فقرة — H3</h3>
+            <h4 class="text-base font-bold">عنوان صغير بالخط الأساسي — H4</h4>
+          </div>
+          <div class="space-y-4">
+            <div class="font-mono-ed text-xs u-muted">Body, Technical Terms & Margin Note</div>
+            <p class="text-sm leading-loose">فقرة نصية قياسية تدعم المصطلحات التقنية المضمنة مثل <span class="ltr-term">Out-of-Order</span> و <span class="ltr-term">CSS Custom Properties</span> دون كسر اتجاه القراءة العربي.</p>
+            <blockquote class="u-margin-note py-1">
+              <p class="font-serif-ed text-lg leading-relaxed">«التصميم الجيد هو أقل قدر ممكن من التصميم؛ وضوح المحتوى يسبق الزخرفة.»</p>
+              <footer class="text-xs u-muted mt-1">— ملاحظة هامشية (Margin Note / Blockquote)</footer>
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      <section id="navigation" class="space-y-5">
+        <div><span class="font-mono-ed text-xs u-accent">03 // NAVIGATION</span><h2 class="font-serif-ed text-2xl font-bold mt-1">عناصر التنقل والهيكل</h2></div>
+        <div class="u-surface rounded-[4px] p-6 space-y-8">
+          <div class="space-y-2">
+            <div class="font-mono-ed text-xs u-muted">Breadcrumbs (مسار التنقل)</div>
+            <nav class="flex flex-wrap items-center gap-2 text-xs">
+              <a href="#tokens" class="u-muted hover:text-[var(--ink)]">الرئيسية</a><span class="u-muted">/</span>
+              <a href="#navigation" class="u-muted hover:text-[var(--ink)]">المشاريع</a><span class="u-muted">/</span>
+              <a href="#navigation" class="u-muted hover:text-[var(--ink)]">النظام الموحد</a><span class="u-muted">/</span>
+              <span class="u-accent font-semibold">الإعدادات العامة</span>
+            </nav>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-3">
+              <div class="font-mono-ed text-xs u-muted">Underline Tabs (التبويبات الخطية)</div>
+              <div class="flex border-b u-border gap-6 text-sm overflow-x-auto">
+                <button onclick="selectTab(this, 'tab-panel-1')" class="tab-item pb-2.5 font-semibold border-b-2 border-[var(--accent)] text-[var(--ink)] whitespace-nowrap">نظرة عامة</button>
+                <button onclick="selectTab(this, 'tab-panel-2')" class="tab-item pb-2.5 u-muted hover:text-[var(--ink)] border-b-2 border-transparent whitespace-nowrap">الإحصائيات</button>
+                <button onclick="selectTab(this, 'tab-panel-3')" class="tab-item pb-2.5 u-muted hover:text-[var(--ink)] border-b-2 border-transparent whitespace-nowrap">السجلات</button>
+              </div>
+              <div id="tab-content-box" class="p-3 rounded-[3px] u-bg border u-border text-xs u-muted">محتوى التبويب النشط: <strong class="u-text">نظرة عامة</strong> — يعرض ملخص المشروع وحالة النظام.</div>
+            </div>
+            <div class="space-y-3">
+              <div class="font-mono-ed text-xs u-muted">Segmented / Pill Tabs</div>
+              <div class="inline-flex p-1 rounded-[4px] u-bg border u-border text-xs gap-1">
+                <button onclick="selectPill(this)" class="pill-item px-3 py-1.5 rounded-[3px] font-semibold" style="background-color: var(--accent); color: var(--accent-btn-ink);">يومي</button>
+                <button onclick="selectPill(this)" class="pill-item px-3 py-1.5 rounded-[3px] u-muted hover:text-[var(--ink)]">أسبوعي</button>
+                <button onclick="selectPill(this)" class="pill-item px-3 py-1.5 rounded-[3px] u-muted hover:text-[var(--ink)]">شهري</button>
+                <button onclick="selectPill(this)" class="pill-item px-3 py-1.5 rounded-[3px] u-muted hover:text-[var(--ink)]">سنوي</button>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div class="font-mono-ed text-xs u-muted">Stepper (مراحل التنفيذ)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="flex items-center gap-3 p-3 rounded-[3px] u-bg border" style="border-color: var(--success);"><span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-mono-ed font-bold" style="background-color: var(--success-soft); color: var(--success);">✓</span><div><div class="text-xs font-semibold">1. البيانات الأساسية</div><div class="text-[11px] u-muted">مكتمل</div></div></div>
+              <div class="flex items-center gap-3 p-3 rounded-[3px] u-bg border" style="border-color: var(--accent);"><span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-mono-ed font-bold" style="background-color: var(--accent); color: var(--accent-btn-ink);">2</span><div><div class="text-xs font-semibold">2. إعدادات الصلاحيات</div><div class="text-[11px] u-accent">قيد التنفيذ</div></div></div>
+              <div class="flex items-center gap-3 p-3 rounded-[3px] u-bg border u-border opacity-60"><span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-mono-ed border u-border">3</span><div><div class="text-xs font-semibold">3. المراجعة والنشر</div><div class="text-[11px] u-muted">قادم</div></div></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t u-border">
+            <span class="text-xs u-muted">عرض 1–10 من أصل 142 عنصر</span>
+            <div class="flex items-center gap-1 text-xs font-mono-ed">
+              <button class="u-btn px-2.5 py-1">السابق</button>
+              <button class="u-btn u-btn-primary px-2.5 py-1">1</button>
+              <button class="u-btn px-2.5 py-1">2</button>
+              <button class="u-btn px-2.5 py-1">3</button>
+              <span class="px-1.5 u-muted">...</span>
+              <button class="u-btn px-2.5 py-1">15</button>
+              <button class="u-btn px-2.5 py-1">التالي</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="buttons" class="space-y-5">
+        <div><span class="font-mono-ed text-xs u-accent">04 // BUTTONS &amp; ACTIONS</span><h2 class="font-serif-ed text-2xl font-bold mt-1">الأزرار ومجموعات الإجراءات</h2></div>
+        <div class="u-surface rounded-[4px] p-6 space-y-6">
+          <div class="space-y-2">
+            <div class="font-mono-ed text-xs u-muted">Variants (الأنماط)</div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button class="u-btn u-btn-primary px-4 py-2 text-sm">زر رئيسي (Primary)</button>
+              <button class="u-btn u-btn-soft px-4 py-2 text-sm">زر ناعم (Soft)</button>
+              <button class="u-btn px-4 py-2 text-sm">زر محدد (Outline)</button>
+              <button class="u-btn u-btn-ghost px-4 py-2 text-sm">زر شفاف (Ghost)</button>
+              <button class="u-btn u-btn-danger px-4 py-2 text-sm">حذف / خطر (Danger)</button>
+              <button class="u-btn px-4 py-2 text-sm" disabled>معطل (Disabled)</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t u-border">
+            <div class="space-y-2">
+              <div class="font-mono-ed text-xs u-muted">Sizes &amp; Loading State</div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button class="u-btn u-btn-primary px-2.5 py-1 text-xs">صغير XS</button>
+                <button class="u-btn u-btn-primary px-3.5 py-1.5 text-xs">متوسط SM</button>
+                <button class="u-btn u-btn-primary px-5 py-2.5 text-sm">كبير LG</button>
+                <button class="u-btn px-3.5 py-1.5 text-xs"><span class="w-3.5 h-3.5 border-2 border-[var(--accent)] border-t-transparent rounded-full animate-spin inline-block"></span>جاري التحميل...</button>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <div class="font-mono-ed text-xs u-muted">Button Group &amp; Icon Buttons</div>
+              <div class="flex flex-wrap items-center gap-4">
+                <div class="inline-flex rounded-[3px] overflow-hidden border u-border">
+                  <button class="px-3 py-1.5 text-xs border-l u-border hover:bg-[var(--surface-subtle)]">نسخ</button>
+                  <button class="px-3 py-1.5 text-xs border-l u-border hover:bg-[var(--surface-subtle)]">تعديل</button>
+                  <button class="px-3 py-1.5 text-xs hover:bg-[var(--surface-subtle)]">تصدير</button>
+                </div>
+                <div class="u-tooltip-wrap"><button class="u-btn w-8 h-8 text-sm">⚙</button><span class="u-tooltip-box">الإعدادات (Tooltip)</span></div>
+                <div class="u-tooltip-wrap"><button class="u-btn u-btn-soft w-8 h-8 text-sm">+</button><span class="u-tooltip-box">إضافة عنصر جديد</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="forms" class="space-y-5">
+        <div><span class="font-mono-ed text-xs u-accent">05 // FORMS &amp; CONTROLS</span><h2 class="font-serif-ed text-2xl font-bold mt-1">النماذج وحقول الإدخال</h2></div>
+        <div class="u-surface rounded-[4px] p-6 space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div class="space-y-1.5"><label class="block text-xs font-medium">الاسم الكامل</label><input type="text" class="u-input" placeholder="أدخل الاسم هنا..." /><span class="text-[11px] u-muted block">نص مساعد توضيحي أسفل الحقل.</span></div>
+            <div class="space-y-1.5"><label class="block text-xs font-medium">كلمة المرور</label><div class="relative"><input id="pw-field" type="password" class="u-input pl-14" value="SecretPass123" /><button type="button" onclick="togglePw()" class="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] u-accent font-medium px-1.5 py-0.5">إظهار</button></div></div>
+            <div class="space-y-1.5"><label class="block text-xs font-medium">القائمة المنسدلة (Select)</label><select class="u-input"><option>بيئة الإنتاج (Production)</option><option>بيئة الاختبار (Staging)</option><option>التطوير المحلي (Local)</option></select></div>
+            <div class="space-y-1.5"><label class="block text-xs font-medium">اسم المستخدم (متاح)</label><input type="text" class="u-input u-input-success" value="ahmed_architect" /><span class="text-[11px] block" style="color: var(--success);">✓ اسم المستخدم متاح للاستخدام</span></div>
+            <div class="space-y-1.5"><label class="block text-xs font-medium">البريد الإلكتروني</label><input type="email" class="u-input u-input-error" value="invalid-email@" /><span class="text-[11px] block" style="color: var(--danger);">✕ صيغة البريد الإلكتروني غير صحيحة</span></div>
+            <div class="space-y-1.5"><label class="block text-xs font-medium">رابط النطاق (Prefix)</label><div class="flex items-stretch"><input type="text" class="u-input rounded-l-none text-left ltr-term" placeholder="myapp.dev" /><span class="px-3 flex items-center text-xs font-mono-ed u-surface-subtle border border-r-0 u-border rounded-l-[3px] u-muted">https://</span></div></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t u-border">
+            <div class="space-y-1.5"><label class="block text-xs font-medium">ملاحظات إضافية (Textarea)</label><textarea rows="3" class="u-input" placeholder="اكتب وصفاً تفصيلياً هنا..."></textarea></div>
+            <div class="space-y-5">
+              <div class="space-y-2"><div class="flex items-center justify-between text-xs"><label class="font-medium">حد الذاكرة (Range Slider)</label><span id="range-val" class="font-mono-ed u-accent">64 GB</span></div><input type="range" min="8" max="256" step="8" value="64" oninput="document.getElementById('range-val').textContent = this.value + ' GB'" class="w-full accent-[var(--accent)] cursor-pointer" /></div>
+              <div class="space-y-1.5"><label class="block text-xs font-medium">رمز التحقق (OTP)</label><div class="flex gap-2" dir="ltr"><input type="text" maxlength="1" value="4" class="u-input w-10 text-center font-mono-ed font-bold" /><input type="text" maxlength="1" value="8" class="u-input w-10 text-center font-mono-ed font-bold" /><input type="text" maxlength="1" value="2" class="u-input w-10 text-center font-mono-ed font-bold" /><input type="text" maxlength="1" placeholder="•" class="u-input w-10 text-center font-mono-ed font-bold" /></div></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t u-border">
+            <div class="space-y-2.5 text-xs"><div class="font-mono-ed u-muted">Checkboxes</div><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="u-check" checked /> تفعيل النسخ الاحتياطي التلقائي</label><label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="u-check" /> إرسال تقارير الأداء الأسبوعية</label><label class="flex items-center gap-2 opacity-50 cursor-not-allowed"><input type="checkbox" class="u-check" disabled /> خيار مقيد بالصلاحيات</label></div>
+            <div class="space-y-2.5 text-xs"><div class="font-mono-ed u-muted">Radio Buttons</div><label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="plan" class="u-radio" checked /> الخطة القياسية (Standard)</label><label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="plan" class="u-radio" /> الخطة المؤسسية (Enterprise)</label><label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="plan" class="u-radio" /> استضافة ذاتية (Self-Hosted)</label></div>
+            <div class="space-y-3 text-xs"><div class="font-mono-ed u-muted">Toggle Switches</div><label class="flex items-center justify-between cursor-pointer"><span>وضع الصيانة</span><span class="u-switch"><input type="checkbox" /><span class="u-switch-slider"></span></span></label><label class="flex items-center justify-between cursor-pointer"><span>التنبيهات الفورية</span><span class="u-switch"><input type="checkbox" checked /><span class="u-switch-slider"></span></span></label></div>
+          </div>
+          <div class="pt-4 border-t u-border"><div class="p-6 rounded-[4px] border border-dashed u-border u-hatch text-center space-y-2"><div class="text-sm font-medium">اسحب الملفات وأفلتها هنا، أو اضغط للاختيار</div><div class="text-xs u-muted">يدعم PDF, PNG, SVG, JSON بحد أقصى 25MB</div><button type="button" class="u-btn u-btn-soft px-3 py-1.5 text-xs mt-1">استعراض الملفات</button></div></div>
+        </div>
+      </section>
+
+      <section id="data" class="space-y-5">
+        <div><span class="font-mono-ed text-xs u-accent">06 // DATA DISPLAY</span><h2 class="font-serif-ed text-2xl font-bold mt-1">البطاقات، الجداول، الأكورديون والأكواد</h2></div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="u-surface rounded-[4px] p-4"><div class="text-xs u-muted mb-1">إجمالي الطلبات</div><div class="font-mono-ed text-2xl font-semibold tabular-nums">128,490</div><div class="text-[11px] mt-1" style="color: var(--success);">+14.2% عن الشهر الماضي</div></div>
+          <div class="u-surface rounded-[4px] p-4"><div class="text-xs u-muted mb-1">زمن الاستجابة (P95)</div><div class="font-mono-ed text-2xl font-semibold tabular-nums u-accent">18.4 ms</div><div class="text-[11px] u-muted mt-1">ضمن الحد المستهدف</div></div>
+          <div class="u-surface rounded-[4px] p-4"><div class="text-xs u-muted mb-1">نسبة التوافر</div><div class="font-mono-ed text-2xl font-semibold tabular-nums">99.98%</div><div class="text-[11px] mt-1" style="color: var(--success);">مستقر</div></div>
+          <div class="u-surface rounded-[4px] p-4"><div class="text-xs u-muted mb-1">التنبيهات النشطة</div><div class="font-mono-ed text-2xl font-semibold tabular-nums">3</div><div class="text-[11px] mt-1" style="color: var(--warning);">تتطلب مراجعة</div></div>
+        </div>
+        <div class="u-surface rounded-[4px] p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2.5 py-0.5 rounded-[3px] font-medium" style="background-color: var(--accent-soft); color: var(--accent);">افتراضي</span>
+            <span class="px-2.5 py-0.5 rounded-[3px] font-medium" style="background-color: var(--success-soft); color: var(--success);">● متصل</span>
+            <span class="px-2.5 py-0.5 rounded-[3px] font-medium" style="background-color: var(--warning-soft); color: var(--warning);">قيد المراجعة</span>
+            <span class="px-2.5 py-0.5 rounded-[3px] font-medium" style="background-color: var(--danger-soft); color: var(--danger);">فشل</span>
+            <span class="px-2.5 py-0.5 rounded-[3px] font-medium" style="background-color: var(--info-soft); color: var(--info);">معلومة</span>
+            <span class="px-2.5 py-0.5 rounded-[3px] border u-border u-muted flex items-center gap-1.5">وسم قابل للإزالة <button class="hover:text-[var(--ink)]">×</button></span>
+          </div>
+          <div class="flex items-center -space-x-2 space-x-reverse">
+            <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 border-[var(--surface)]" style="background-color: var(--accent); color: var(--accent-btn-ink);">أر</span>
+            <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 border-[var(--surface)]" style="background-color: var(--info-soft); color: var(--info);">س م</span>
+            <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 border-[var(--surface)]" style="background-color: var(--success-soft); color: var(--success);">ك ن</span>
+            <span class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-mono-ed border-2 border-[var(--surface)] u-bg u-muted">+5</span>
+          </div>
+        </div>
+        <div class="u-surface rounded-[4px] overflow-hidden">
+          <div class="p-4 border-b u-border flex flex-wrap items-center justify-between gap-3"><div class="font-semibold text-sm">جدول العمليات والخدمات (Data Table)</div><input type="text" onkeyup="filterTable(this.value)" class="u-input max-w-xs py-1 text-xs" placeholder="تصفية الجدول..." /></div>
+          <div class="overflow-x-auto">
+            <table id="demo-table" class="w-full text-xs text-right border-collapse">
+              <thead><tr class="u-surface-subtle border-b u-border u-muted"><th class="p-3 font-semibold"><input type="checkbox" class="u-check" /></th><th class="p-3 font-semibold">الخدمة</th><th class="p-3 font-semibold">المنطقة</th><th class="p-3 font-semibold">الحالة</th><th class="p-3 font-semibold">الاستهلاك</th><th class="p-3 font-semibold">إجراء</th></tr></thead>
+              <tbody class="divide-y u-border">
+                <tr class="hover:bg-[var(--surface-subtle)] transition-colors"><td class="p-3"><input type="checkbox" class="u-check" checked /></td><td class="p-3 font-mono-ed font-medium">api-gateway-prod</td><td class="p-3 u-muted">eu-central-1</td><td class="p-3"><span class="px-2 py-0.5 rounded-[3px]" style="background-color: var(--success-soft); color: var(--success);">نشط</span></td><td class="p-3 font-mono-ed tabular-nums">42%</td><td class="p-3"><button class="u-btn px-2 py-1 text-[11px]">تفاصيل</button></td></tr>
+                <tr class="hover:bg-[var(--surface-subtle)] transition-colors"><td class="p-3"><input type="checkbox" class="u-check" /></td><td class="p-3 font-mono-ed font-medium">vector-indexer-02</td><td class="p-3 u-muted">us-east-1</td><td class="p-3"><span class="px-2 py-0.5 rounded-[3px]" style="background-color: var(--warning-soft); color: var(--warning);">بطء مؤقت</span></td><td class="p-3 font-mono-ed tabular-nums">87%</td><td class="p-3"><button class="u-btn px-2 py-1 text-[11px]">تفاصيل</button></td></tr>
+                <tr class="hover:bg-[var(--surface-subtle)] transition-colors"><td class="p-3"><input type="checkbox" class="u-check" /></td><td class="p-3 font-mono-ed font-medium">auth-token-worker</td><td class="p-3 u-muted">me-south-1</td><td class="p-3"><span class="px-2 py-0.5 rounded-[3px]" style="background-color: var(--danger-soft); color: var(--danger);">متوقف</span></td><td class="p-3 font-mono-ed tabular-nums">0%</td><td class="p-3"><button class="u-btn px-2 py-1 text-[11px]">إعادة تشغيل</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="u-surface rounded-[4px] p-5 space-y-3">
+            <div class="font-semibold text-sm mb-2">القائمة القابلة للطي (Accordion)</div>
+            <div class="border u-border rounded-[3px] overflow-hidden"><button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3 text-xs font-semibold u-bg hover:bg-[var(--surface-subtle)]"><span>كيف أستخدم متغيرات الألوان في أي مشروع؟</span><span class="font-mono-ed u-accent">−</span></button><div class="p-3 text-xs u-muted border-t u-border leading-relaxed">انسخ كتلة <span class="ltr-term">.ui-theme-arctic</span> إلى ملف CSS الرئيسي لديك، واستخدم المتغيرات مثل <span class="ltr-term">var(--surface)</span> و <span class="ltr-term">var(--accent)</span> مباشرة.</div></div>
+            <div class="border u-border rounded-[3px] overflow-hidden"><button onclick="toggleAccordion(this)" class="w-full flex items-center justify-between p-3 text-xs font-semibold u-bg hover:bg-[var(--surface-subtle)]"><span>هل التصميم متوافق مع RTL و LTR؟</span><span class="font-mono-ed u-accent">+</span></button><div class="hidden p-3 text-xs u-muted border-t u-border leading-relaxed">نعم، تم بناء الهوامش والحدود المنطقية (<span class="ltr-term">border-inline-start</span>) لتتكيف تلقائياً مع الاتجاهين.</div></div>
+          </div>
+          <div class="u-surface rounded-[4px] p-5 space-y-4">
+            <div class="font-semibold text-sm">سجل النشاط (Timeline)</div>
+            <div class="space-y-4 border-r u-border pr-4 mr-1.5 text-xs">
+              <div class="relative"><span class="w-2.5 h-2.5 rounded-full absolute -right-[21px] top-1" style="background-color: var(--accent);"></span><div class="font-semibold">تم نشر الإصدار v1.4.2</div><div class="u-muted mt-0.5">بواسطة أحمد رجب · منذ 12 دقيقة</div></div>
+              <div class="relative"><span class="w-2.5 h-2.5 rounded-full absolute -right-[21px] top-1" style="background-color: var(--success);"></span><div class="font-semibold">اجتياز جميع اختبارات الأداء</div><div class="u-muted mt-0.5">نظام CI/CD · منذ ساعة</div></div>
+              <div class="relative"><span class="w-2.5 h-2.5 rounded-full absolute -right-[21px] top-1" style="background-color: var(--border-strong);"></span><div class="font-semibold">تحديث لوحة الألوان الموحدة</div><div class="u-muted mt-0.5">أمس الساعة 09:30 م</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="u-code-shell">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b u-border text-xs u-muted"><span class="font-mono-ed">theme-arctic.css</span><button onclick="copyCodeBlock(this)" class="u-btn px-2.5 py-1 text-[11px]">نسخ الكود</button></div>
+          <pre class="p-4 overflow-x-auto text-left font-mono-ed text-[13.5px] leading-relaxed" dir="ltr"><code><span class="syn-cmt">/* Arctic Dark Palette — 3-tone high-contrast syntax */</span>
+<span class="syn-kw">:root</span> {
+  --bg:      <span class="syn-val">#131921</span>;
+  --surface: <span class="syn-val">#1B232E</span>;
+  --ink:     <span class="syn-val">#F0ECE4</span>;
+  --accent:  <span class="syn-val">#D48E6A</span>;
+}</code></pre>
+        </div>
+      </section>
+
+      <section id="feedback" class="space-y-5">
+        <div><span class="font-mono-ed text-xs u-accent">07 // FEEDBACK &amp; OVERLAYS</span><h2 class="font-serif-ed text-2xl font-bold mt-1">التنبيهات، النوافذ، التحميل والحالات</h2></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3.5 rounded-[3px] border flex items-start gap-3" style="background-color: var(--info-soft); border-color: var(--info);"><span class="font-mono-ed font-bold" style="color: var(--info);">[i]</span><div><strong class="block mb-0.5">تنبيه معلوماتي (Info)</strong>تم تحديث إعدادات المزامنة السحابية بنجاح.</div></div>
+          <div class="p-3.5 rounded-[3px] border flex items-start gap-3" style="background-color: var(--success-soft); border-color: var(--success);"><span class="font-mono-ed font-bold" style="color: var(--success);">[✓]</span><div><strong class="block mb-0.5">عملية ناجحة (Success)</strong>تم حفظ جميع التغييرات في قاعدة البيانات.</div></div>
+          <div class="p-3.5 rounded-[3px] border flex items-start gap-3" style="background-color: var(--warning-soft); border-color: var(--warning);"><span class="font-mono-ed font-bold" style="color: var(--warning);">[!]</span><div><strong class="block mb-0.5">تحذير (Warning)</strong>اقترب استهلاك الذاكرة من الحد الأقصى المسموح.</div></div>
+          <div class="p-3.5 rounded-[3px] border flex items-start gap-3" style="background-color: var(--danger-soft); border-color: var(--danger);"><span class="font-mono-ed font-bold" style="color: var(--danger);">[✕]</span><div><strong class="block mb-0.5">خطأ (Error)</strong>تعذر الاتصال بالخادم، يرجى المحاولة لاحقاً.</div></div>
+        </div>
+        <div class="u-surface rounded-[4px] p-6 space-y-6">
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="openModal()" class="u-btn u-btn-primary px-3.5 py-2 text-xs">فتح نافذة منبثقة (Modal)</button>
+            <button onclick="openDrawer()" class="u-btn px-3.5 py-2 text-xs">فتح لوحة جانبية (Drawer)</button>
+            <button onclick="spawnToast('success', 'تم تنفيذ الإجراء بنجاح!')" class="u-btn u-btn-soft px-3.5 py-2 text-xs">إظهار إشعار (Toast)</button>
+            <button onclick="spawnToast('danger', 'حدث خطأ غير متوقع')" class="u-btn u-btn-danger px-3.5 py-2 text-xs">إشعار خطأ</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t u-border">
+            <div class="space-y-4">
+              <div class="space-y-1.5"><div class="flex justify-between text-xs"><span>تقدم البناء (Progress)</span><span class="font-mono-ed u-accent">72%</span></div><div class="h-2 rounded-full u-bg border u-border overflow-hidden"><div class="h-full rounded-full" style="width: 72%; background-color: var(--accent);"></div></div></div>
+              <div class="space-y-1.5"><div class="flex justify-between text-xs"><span>شريط مخطط (Hatched Progress)</span><span class="font-mono-ed">45%</span></div><div class="h-2.5 rounded-[2px] u-bg border u-border overflow-hidden"><div class="h-full u-hatch border-l u-border" style="width: 45%; background-color: var(--accent-soft);"></div></div></div>
+            </div>
+            <div class="space-y-2.5">
+              <div class="text-xs u-muted font-mono-ed">Skeleton Loader (حالة التحميل)</div>
+              <div class="p-3 rounded-[3px] u-bg border u-border flex items-center gap-3"><div class="w-10 h-10 rounded-full u-skeleton shrink-0"></div><div class="flex-1 space-y-2"><div class="h-3 w-2/3 u-skeleton"></div><div class="h-2.5 w-1/2 u-skeleton"></div></div></div>
+            </div>
+          </div>
+          <div class="p-8 rounded-[4px] u-bg border u-border text-center space-y-2.5">
+            <div class="w-10 h-10 mx-auto rounded-[4px] u-surface flex items-center justify-center font-mono-ed u-accent text-lg">∅</div>
+            <div class="font-semibold text-sm">لا توجد نتائج مطابقة (Empty State)</div>
+            <p class="text-xs u-muted max-w-md mx-auto">لم يتم العثور على عناصر تطابق معايير البحث الحالية. يمكنك إعادة ضبط الفلاتر أو إنشاء عنصر جديد.</p>
+            <button class="u-btn u-btn-soft px-3.5 py-1.5 text-xs mt-1">إنشاء عنصر جديد</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="charts" class="space-y-5 pb-12">
+        <div><span class="font-mono-ed text-xs u-accent">08 // CHARTS &amp; VISUALS</span><h2 class="font-serif-ed text-2xl font-bold mt-1">الرسوم البيانية المدمجة (SVG)</h2></div>
+        <div class="grid grid-cols-1 lg:grid-cols-[1.5fr_1fr] gap-5">
+          <div class="u-surface rounded-[4px] p-5 space-y-3">
+            <div class="flex items-center justify-between text-xs"><span class="font-semibold">الأداء الأسبوعي (Bar Chart)</span><span class="font-mono-ed u-muted">ms / req</span></div>
+            <svg viewBox="0 0 420 150" class="w-full h-auto">
+              <line x1="20" y1="120" x2="400" y2="120" stroke="#2D3A4A" stroke-width="1" />
+              <g font-family="JetBrains Mono, monospace" font-size="11" fill="#B7C1CC" text-anchor="middle">
+                <rect x="40" y="65" width="32" height="55" rx="2" fill="#2D3A4A" /><text x="56" y="138">Sat</text>
+                <rect x="92" y="45" width="32" height="75" rx="2" fill="#2D3A4A" /><text x="108" y="138">Sun</text>
+                <rect x="144" y="30" width="32" height="90" rx="2" fill="#D48E6A" /><text x="160" y="138" fill="#D48E6A">Mon</text>
+                <rect x="196" y="55" width="32" height="65" rx="2" fill="#2D3A4A" /><text x="212" y="138">Tue</text>
+                <rect x="248" y="40" width="32" height="80" rx="2" fill="#79B48B" /><text x="264" y="138">Wed</text>
+                <rect x="300" y="75" width="32" height="45" rx="2" fill="#2D3A4A" /><text x="316" y="138">Thu</text>
+                <rect x="352" y="50" width="32" height="70" rx="2" fill="#2D3A4A" /><text x="368" y="138">Fri</text>
+              </g>
+            </svg>
+          </div>
+          <div class="u-surface rounded-[4px] p-5 flex flex-col items-center justify-center space-y-3">
+            <div class="text-xs font-semibold self-start">استهلاك الموارد (Gauge)</div>
+            <svg viewBox="0 0 120 120" class="w-32 h-32">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#2D3A4A" stroke-width="10" />
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#D48E6A" stroke-width="10" stroke-dasharray="289" stroke-dashoffset="72" stroke-linecap="round" transform="rotate(-90 60 60)" />
+              <text x="60" y="65" text-anchor="middle" fill="#F0ECE4" font-family="JetBrains Mono, monospace" font-size="18" font-weight="600">75%</text>
+            </svg>
+            <div class="text-xs u-muted">3 من 4 أنوية نشطة</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="demo-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background-color: rgba(10, 14, 19, 0.78);">
+    <div class="u-surface rounded-[4px] max-w-md w-full p-5 space-y-4">
+      <div class="flex items-center justify-between border-b u-border pb-3"><h3 class="font-serif-ed text-lg font-bold">تأكيد الإجراء (Modal)</h3><button onclick="closeModal()" class="u-btn u-btn-ghost w-7 h-7 text-sm">✕</button></div>
+      <p class="text-xs u-muted leading-relaxed">هذا نموذج لنافذة منبثقة موحدة تحافظ على تباين النصوص والحدود الحادة بثيم Arctic الداكن.</p>
+      <div class="flex justify-end gap-2 pt-2"><button onclick="closeModal()" class="u-btn px-3 py-1.5 text-xs">إلغاء</button><button onclick="closeModal(); spawnToast('success', 'تم التأكيد بنجاح')" class="u-btn u-btn-primary px-3.5 py-1.5 text-xs">تأكيد</button></div>
+    </div>
+  </div>
+
+  <div id="demo-drawer" class="fixed inset-0 z-50 hidden justify-end" style="background-color: rgba(10, 14, 19, 0.72);">
+    <div class="u-surface h-full w-full max-w-sm p-5 flex flex-col justify-between border-r u-border">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between border-b u-border pb-3"><h3 class="font-serif-ed text-lg font-bold">لوحة جانبية (Drawer)</h3><button onclick="closeDrawer()" class="u-btn u-btn-ghost w-7 h-7 text-sm">✕</button></div>
+        <p class="text-xs u-muted leading-relaxed">مناسبة لعرض التفاصيل، الفلاتر المتقدمة، أو إعدادات سريعة دون مغادرة الصفحة.</p>
+        <div class="space-y-3 pt-2"><label class="block text-xs font-medium">اسم الإعداد</label><input type="text" class="u-input" value="Arctic_Default_Profile" /></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-4 border-t u-border"><button onclick="closeDrawer()" class="u-btn px-3 py-1.5 text-xs">إغلاق</button><button onclick="closeDrawer(); spawnToast('info', 'تم حفظ الإعدادات')" class="u-btn u-btn-primary px-3.5 py-1.5 text-xs">حفظ</button></div>
+    </div>
+  </div>
+
+  <div id="cmd-modal" class="fixed inset-0 z-50 hidden items-start justify-center pt-20 p-4" style="background-color: rgba(10, 14, 19, 0.78);">
+    <div class="u-surface rounded-[4px] max-w-lg w-full overflow-hidden">
+      <div class="p-3 border-b u-border flex items-center gap-2"><span class="font-mono-ed text-xs u-accent">&gt;_</span><input id="cmd-input" type="text" class="w-full bg-transparent text-sm outline-none" placeholder="ابحث عن مكون أو انتقل إلى قسم..." /><button onclick="closeCommandModal()" class="text-[11px] font-mono-ed u-muted border u-border px-1.5 py-0.5 rounded">ESC</button></div>
+      <div class="p-2 text-xs space-y-1">
+        <a href="#tokens" onclick="closeCommandModal()" class="block px-3 py-2 rounded-[3px] hover:bg-[var(--surface-subtle)]">01 // الألوان والمتغيرات (Tokens)</a>
+        <a href="#forms" onclick="closeCommandModal()" class="block px-3 py-2 rounded-[3px] hover:bg-[var(--surface-subtle)]">05 // النماذج وحقول الإدخال (Forms)</a>
+        <a href="#data" onclick="closeCommandModal()" class="block px-3 py-2 rounded-[3px] hover:bg-[var(--surface-subtle)]">06 // الجداول والبطاقات (Tables)</a>
+        <a href="#feedback" onclick="closeCommandModal()" class="block px-3 py-2 rounded-[3px] hover:bg-[var(--surface-subtle)]">07 // التنبيهات والنوافذ (Overlays)</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    window.addEventListener('scroll', () => { const h = document.documentElement; document.getElementById('scroll-progress').style.width = ((h.scrollTop / (h.scrollHeight - h.clientHeight || 1)) * 100) + '%'; });
+    function selectTab(btn, panelId) {
+      document.querySelectorAll('.tab-item').forEach(el => { el.classList.remove('font-semibold', 'text-[var(--ink)]'); el.classList.add('u-muted'); el.style.borderColor = 'transparent'; });
+      btn.classList.add('font-semibold', 'text-[var(--ink)]'); btn.classList.remove('u-muted'); btn.style.borderColor = 'var(--accent)';
+      const labels = { 'tab-panel-1': 'نظرة عامة — يعرض ملخص المشروع وحالة النظام.', 'tab-panel-2': 'الإحصائيات — رسوم بيانية ومؤشرات الأداء اللحظية.', 'tab-panel-3': 'السجلات — سجل التدقيق والأحداث الأخيرة.' };
+      document.getElementById('tab-content-box').innerHTML = 'محتوى التبويب النشط: <strong class="u-text">' + labels[panelId] + '</strong>';
+    }
+    function selectPill(btn) {
+      document.querySelectorAll('.pill-item').forEach(el => { el.style.backgroundColor = 'transparent'; el.style.color = 'var(--muted)'; el.classList.remove('font-semibold'); });
+      btn.style.backgroundColor = 'var(--accent)'; btn.style.color = 'var(--accent-btn-ink)'; btn.classList.add('font-semibold');
+    }
+    function togglePw() { const f = document.getElementById('pw-field'); f.type = f.type === 'password' ? 'text' : 'password'; }
+    function filterTable(q) { const term = q.toLowerCase(); document.querySelectorAll('#demo-table tbody tr').forEach(tr => { tr.style.display = tr.textContent.toLowerCase().includes(term) ? '' : 'none'; }); }
+    function toggleAccordion(btn) { const body = btn.nextElementSibling; const icon = btn.querySelector('span:last-child'); icon.textContent = body.classList.toggle('hidden') ? '+' : '−'; }
+    function copyCodeBlock(btn) { const code = btn.closest('.u-code-shell').querySelector('code').innerText; navigator.clipboard?.writeText(code); const old = btn.textContent; btn.textContent = 'تم النسخ ✓'; setTimeout(() => btn.textContent = old, 1500); }
+    function openModal() { const m = document.getElementById('demo-modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeModal() { const m = document.getElementById('demo-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function openDrawer() { const d = document.getElementById('demo-drawer'); d.classList.remove('hidden'); d.classList.add('flex'); }
+    function closeDrawer() { const d = document.getElementById('demo-drawer'); d.classList.add('hidden'); d.classList.remove('flex'); }
+    function openCommandModal() { const c = document.getElementById('cmd-modal'); c.classList.remove('hidden'); c.classList.add('flex'); document.getElementById('cmd-input').focus(); }
+    function closeCommandModal() { const c = document.getElementById('cmd-modal'); c.classList.add('hidden'); c.classList.remove('flex'); }
+    document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCommandModal(); } if (e.key === 'Escape') { closeModal(); closeDrawer(); closeCommandModal(); } });
+    function spawnToast(type, msg) {
+      const colors = { info: 'var(--info)', success: 'var(--success)', danger: 'var(--danger)' };
+      const el = document.createElement('div');
+      el.className = 'u-surface p-3 rounded-[4px] text-xs flex items-center justify-between gap-3 pointer-events-auto shadow-lg';
+      el.style.borderRight = '3px solid ' + (colors[type] || 'var(--accent)');
+      el.innerHTML = '<span>' + msg + '</span><button onclick="this.parentElement.remove()" class="u-muted hover:text-[var(--ink)]">✕</button>';
+      document.getElementById('toast-stack').appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+  </script>
+</body>
+</html>

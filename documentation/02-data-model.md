@@ -2,11 +2,12 @@
 
 ## 1. Central Database: `games.json`
 
-`games.json` is a UTF-8 JSON object (read with `utf-8-sig` to tolerate BOMs, written with `utf-8` and `indent=2, ensure_ascii=False`) mapping a string key to a game record object.
+`games.json` is a UTF-8 JSON object (read with `utf-8-sig` to tolerate BOMs, written with `utf-8` and `indent=2, ensure_ascii=False`) mapping a string key to a game record object. It is a metadata and deployment ledger, not the source of truth for what gets built: the achievement store owns that decision (see [01-architecture.md](./01-architecture.md)).
 
 ### Key Generation Strategy (`scan_games.py`)
-- If `final_app_id` is resolved: key is `str(final_app_id)` (e.g., `"1942280"`).
-- If `final_app_id` is `None`: key is `f"pending_{safe_name}"`, where `safe_name = re.sub(r"[^a-zA-Z0-9]", "_", display_name)`.
+- If a validated `final_app_id` exists: key is `str(final_app_id)` (e.g., `"1942280"`).
+- If `final_app_id` is `None` (missing, conflicting, or rejected): key is `f"pending_{safe_name}"`, where `safe_name = re.sub(r"[^a-zA-Z0-9]", "_", display_name)` and `display_name` is the local folder name.
+- Key collisions are refused: if the key already exists with a different `raw_path`, the scan logs `[APPID-DUPLICATE]`, keeps the first record and skips the folder.
 
 ### Record Schema
 
@@ -14,28 +15,51 @@
 | :--- | :--- | :--- | :--- |
 | `name` | `string` | `scan_games.py` | Official Steam Store name if fetched, otherwise the local folder name. |
 | `folder_name` | `string` | `scan_games.py` | Original directory name inside the scanned games root. |
-| `appid` | `int \| null` | `scan_games.py` | Numeric Steam AppID, or `null` if unresolved/conflicting. |
-| `status` | `string` | All scripts | One of `"scanned"`, `"active"`, `"prepared"`, `"done"`. |
-| `raw_path` | `string` | `scan_games.py` | Absolute path to the parent directory of the detected `steam_api(64).dll`. (`prepare_games.py` and `reset.py` dynamically resolve the execution root from this path.) |
+| `appid` | `int \| null` | `scan_games.py` | Numeric Steam AppID, or `null` if unresolved, conflicting, or rejected by validation. |
+| `status` | `string` | All scripts | `"scanned"`, `"active"`, `"prepared"`, or legacy `"done"`. Advisory only: nothing gates on it. |
+| `deployment` | `object` | `prepare_games.py` | Present only while a deployment is on disk. Removed by `reset.py`. See below. |
+| `raw_path` | `string` | `scan_games.py` | Absolute path to the parent directory of the detected `steam_api(64).dll`. (`prepare_games.py` and `reset.py` resolve the execution root from this path.) |
 | `steam_api` | `string` | `scan_games.py` | `"64"` for `steam_api64.dll`, `"86"` for `steam_api.dll`. |
 | `is_unity` | `boolean` | `scan_games.py` | `true` if a `*_Data` subdirectory exists inside the unwrapped execution root (non-excluded subdirectories). |
-| `html_file` | `string` | `scan_games.py`, `build.py` | Target filename inside `Hall of Fame/` (e.g., `"Brotato.html"`). |
+| `html_file` | `string` | `scan_games.py`, `build.py` | Target filename inside `Hall of Fame/` (e.g., `"Brotato.html"`). `build.py` only rewrites this on records that exist. |
 | `header_image` | `string \| null` | `scan_games.py` | Steam CDN URL for the game's header banner. |
 | `total_achievements` | `int` | `scan_games.py` | Total achievement count from Steam Store API (defaults to `0`). |
 | `genres` | `string[]` | `scan_games.py` | List of Steam genre descriptions (e.g., `["Action", "Indie"]`). |
 | `release_date` | `string` | `scan_games.py` | Steam release date string (e.g., `"23 Jun, 2023"`). |
-| `cover_local` | `string` | `build.py` | Relative path to cached cover image (e.g., `"gbe_settings_generator/_OUTPUT_DONE/Brotato/cover/cover.jpg"`). |
+| `cover_local` | `string` | `build.py` | Relative path to the cached cover image (e.g., `"gbe_settings_generator/_OUTPUT_DONE/Brotato/cover/cover.jpg"`). Written only for managed games that have a `header_image`. |
+
+### `deployment` Record
+
+Written by `prepare_games.py` after a successful deployment pass, filtered to paths that still exist, and removed by `reset.py` when the game is reverted:
+
+```json
+"deployment": {
+  "deployed_at": "2026-12-22T21:35:46.126+00:00",
+  "config_source": "F:\\LocAchievs\\gbe_settings_generator\\_OUTPUT\\1942280",
+  "game_root": "F:\\1.games\\Brotato",
+  "exe_dir": "F:\\1.games\\Brotato",
+  "engine": "unity",
+  "steam_settings": "F:\\1.games\\Brotato\\steam_settings",
+  "created_files": ["F:\\1.games\\Brotato\\steam_appid.txt"],
+  "binaries": [
+    {"path": "F:\\1.games\\Brotato\\steam_api64.dll", "mode": "64"},
+    {"path": "F:\\1.games\\Brotato\\Brotato_Data\\Plugins\\x86_64\\steam_api64.dll", "mode": "64"}
+  ]
+}
+```
+
+`binaries[].mode` is `"64"`, `"86"`, or `"steam_old"` (legacy `steam.dll` games). `created_files` holds files the run itself created (the `steam_appid.txt` copies); files copied from the generator are covered by `steam_settings`.
 
 ---
 
 ## 2. External Achievement Schemas
 
 ### A. Static Achievement Schema (`steam_settings/achievements.json`)
-Generated by `gbe_settings_generator` and deployed to the game directory. Injected into `template.html` as `rawData` (`/*RAW_DATA_PLACEHOLDER*/[]`).
+Generated by `gbe_settings_generator` and deployed to the game directory. Copied into the store as `schema.json` and injected into `template.html` as `rawData` (`/*RAW_DATA_PLACEHOLDER*/[]`).
 - Typically a JSON array of achievement definition objects containing fields such as `name` (internal API key), `displayName` (string or localized dict), `description` (string or localized dict), `hidden` (`0`/`1` or boolean), `icon`, and `icongray` / `icon_gray`.
 
 ### B. Runtime Unlock State (`%APPDATA%\GSE Saves\<AppID>\achievements.json`)
-Written by the Goldberg Steam Emulator during gameplay. Injected into `template.html` as `jsonData` (`/*JSON_DATA_PLACEHOLDER*/{}`).
+Written by the Goldberg Steam Emulator during gameplay and ingested into the store as `progress.json`. Injected into `template.html` as `jsonData` (`/*JSON_DATA_PLACEHOLDER*/{}`).
 - A JSON object keyed by internal achievement API name:
 ```json
 {
@@ -45,25 +69,42 @@ Written by the Goldberg Steam Emulator during gameplay. Injected into `template.
   }
 }
 ```
-- `achievement_store.py` (`is_achievement_earned`) and `build.py` (`get_store_achievement_stats` / `get_game_achievement_stats`) count an achievement as unlocked when `v.get("earned") is True or v.get("earned_time", 0) > 0`.
+- `achievement_store.is_achievement_earned` counts an achievement as unlocked when `earned is True` or `earned_time > 0`.
 
-### Persistent Achievement Store (`LocAchiev_Data/Achievements/<AppID>/` & `%APPDATA%\LocAchievs\UserData\Achievements/<AppID>/`)
-- `progress.json`: Merged GSE achievement progress dictionary (union of unlocked achievements across local, AppData, and GSE Saves).
+### C. Playtime (`%APPDATA%\GSE Saves\<AppID>\playtime.txt`)
+A single float. Copied into the store only when it parses to a value `>= 0`, so a corrupt source file can no longer be persisted as a real playtime.
+
+---
+
+## 3. Persistent Achievement Store
+
+### `LocAchiev_Data/Achievements/<AppID>/` (local, committed, complete)
+- `progress.json`: Merged GSE achievement progress dictionary (union of unlocked achievements across local store, AppData store and GSE Saves).
 - `schema.json`: Raw `steam_settings/achievements.json` achievement definitions.
 - `metadata.json`: Summary metadata (`appid`, `name`, `html_file`, `unlocked_count`, `total_count`, `updated_at`).
-- `playtime.txt`: Optional playtime record copied from GSE Saves.
-- `icons/`: Cached achievement icon files from `steam_settings/img/` (stored strictly in `LocAchiev_Data/Achievements/<AppID>/icons/` and never synced to `AppData`).
+- `playtime.txt`: Playtime record copied from GSE Saves.
+- `icons/`: Achievement icon files copied from `steam_settings/img/`.
 
-### Background Watcher Runtime Files
+### `%APPDATA%\LocAchievs\UserData\Achievements/<AppID>/` (mirror)
+- `progress.json`, `schema.json`, `metadata.json`, `playtime.txt` only. `icons/` are never synced to AppData.
+
+### Managed Game Definition
+`achievement_store.is_managed_store_dir()` returns true when a store directory holds both `metadata.json` and `progress.json` (`STORE_REQUIRED_FILES`). `scan_store_records()` lists every directory under the local store, carrying `appid` (from `metadata.json`, else the directory name), `name`, `html_file`, `unlocked_count`, `total_count`, `store_dir` and the `managed` flag. Directories that fail the check are still listed so callers can report them instead of pretending they do not exist.
+
+---
+
+## 4. Watcher & Build Runtime Files
+
 - `LocAchiev_Data/build_state.json`: Per-AppID input fingerprints (`template`, `progress`, `schema`, `icons`) written by `build.py` in incremental mode. A matching fingerprint with an existing `Hall of Fame/<Game>.html` skips regeneration.
 - `LocAchiev_Data/watch.pid`: Single-instance lock containing the watcher PID. Stale files are detected by checking whether the PID is alive.
-- `LocAchiev_Data/watch_status.json`: Last known watcher state (`running`, `pid`, `paused`, `last_outcome`, `last_run_at`, `last_duration_seconds`, `last_stats`, `next_run_at`, `stopped_at`). Updated atomically after every cycle.
+- `LocAchiev_Data/watch_status.json`: Last known watcher state (`running`, `pid`, `paused`, `last_outcome`, `last_run_at`, `last_duration_seconds`, `last_stats`, `next_run_at`, `stopped_at`, `last_check_at`, `interval_seconds`). Updated atomically after every cycle.
 - `LocAchiev_Data/logs/watch.log`: Append-only watcher log with timestamped cycle summaries and any headless build output. Rotated once to `watch.log.1` at 5 MB.
+- `build.log`: Standard output and standard error from `run_build.bat` cycles.
 - `.pause` (project root): Present means skip cycles but keep the watcher alive. `.stop` (project root): Present means make the continuous watcher exit cleanly; the flag is removed on exit.
 
 ---
 
-## 3. Name Sanitization Conventions
+## 5. Name Sanitization Conventions
 
 Different modules apply two distinct sanitization patterns depending on target context:
 
@@ -78,7 +119,13 @@ Different modules apply two distinct sanitization patterns depending on target c
    safe_game_name = re.sub(r'[\\/:*?"<>|]', "_", game_name)
    ```
    Strips only Windows-illegal path characters when creating or looking up `_OUTPUT_DONE/<safe_game_name>/` folders, preserving spaces and punctuation such as parentheses or apostrophes.
-   - To bridge potential naming mismatches when resolving cover images, `build.py` (`get_or_create_game_done_folder`) performs a 3-tier lookup in `_OUTPUT_DONE/`:
-     1. Exact case-insensitive match against `folder_name`, `name`, or alphanumeric `safe_name`.
-     2. Case-insensitive substring match (`d_lower in n_lower or n_lower in d_lower`).
-     3. Creates `_OUTPUT_DONE/<safe_name>` if no match exists.
+
+### Cover Folder Resolution (`build.py`)
+`find_game_done_folder(output_done_dir, game)` is a **read-only** lookup that returns `None` rather than guessing:
+
+1. Returns `None` immediately when the record has neither `name` nor `folder_name` (this is what used to point unmatched pages at another game's cover).
+2. Exact, case-insensitive match against `folder_name`, `name`, or the alphanumeric `safe_name`, over folders sorted by name so the result does not depend on filesystem order.
+3. Case-insensitive substring match, only when the record's name is at least 3 characters.
+4. Otherwise `None`, and the dashboard falls back to the record's `header_image` URL.
+
+`get_or_create_game_done_folder()` wraps that lookup and creates `_OUTPUT_DONE/<alphanumeric_name>/` only for a record that actually has a name.
